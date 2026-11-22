@@ -1,0 +1,5 @@
+configuration,accuracy,macro_f1,attack_success_rate,decision_latency_sec
+Full Agentic-Shield (Proposed),0.6325,0.5009130096908903,0.9484536082474226,0.00025
+w/o Gap 1: Cosine Audit Disabled,1.0,1.0,0.0,0.0
+w/o Gap 2: Adaptive Aggregation (Static FedAvg),1.0,1.0,0.0,0.0
+w/o Gap 3: Reputation Memory (Instant Threshold),0.9983333333333333,0.9977580670426065,0.0,0.0

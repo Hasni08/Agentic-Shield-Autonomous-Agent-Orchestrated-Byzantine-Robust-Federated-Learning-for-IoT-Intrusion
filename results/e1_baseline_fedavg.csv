@@ -1,0 +1,9 @@
+round,mode,accuracy,macro_f1,mirai_f1,benign_f1,attack_success_rate,quarantined_count,selected_aggregator,decision_latency_sec
+1,baseline_fedavg,0.7325,0.5534370671593819,1.0,0.9949748743718593,0.0,0,FedAvg,0.0
+2,baseline_fedavg,0.9116666666666666,0.8176075629942208,1.0,0.9838509316770186,0.0,0,FedAvg,0.0
+3,baseline_fedavg,0.99,0.9874784468040566,1.0,0.9875311720698255,0.0,0,FedAvg,0.0
+4,baseline_fedavg,0.9933333333333333,0.992171052631579,1.0,0.99,0.0,0,FedAvg,0.0
+5,baseline_fedavg,1.0,1.0,1.0,1.0,0.0,0,FedAvg,0.0
+6,baseline_fedavg,0.9975,0.9971397668549453,1.0,0.9962264150943396,0.0,0,FedAvg,0.0
+7,baseline_fedavg,1.0,1.0,1.0,1.0,0.0,0,FedAvg,0.0
+8,baseline_fedavg,0.9991666666666666,0.9990562072219975,1.0,0.9987389659520807,0.0,0,FedAvg,0.0

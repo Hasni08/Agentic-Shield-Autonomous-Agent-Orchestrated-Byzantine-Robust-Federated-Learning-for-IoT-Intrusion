@@ -1,0 +1,9 @@
+round,mode,accuracy,macro_f1,mirai_f1,benign_f1,attack_success_rate,quarantined_count,selected_aggregator,decision_latency_sec
+1,base_paper_fids_cl,0.9583333333333334,0.9219013974614589,1.0,0.9863013698630138,0.0,0,FIDS_CL_Dynamic,0.0
+2,base_paper_fids_cl,0.9925,0.9911451744921497,1.0,0.9887640449438202,0.0,0,FIDS_CL_Dynamic,0.0
+3,base_paper_fids_cl,0.9975,0.9971397668549453,1.0,0.9962264150943396,0.0,0,FIDS_CL_Dynamic,0.0
+4,base_paper_fids_cl,1.0,1.0,1.0,1.0,0.0,0,FIDS_CL_Dynamic,0.0
+5,base_paper_fids_cl,0.9991666666666666,0.9990562072219975,1.0,0.9987389659520807,0.0,0,FIDS_CL_Dynamic,0.0
+6,base_paper_fids_cl,1.0,1.0,1.0,1.0,0.0,0,FIDS_CL_Dynamic,0.0
+7,base_paper_fids_cl,1.0,1.0,1.0,1.0,0.0,0,FIDS_CL_Dynamic,0.0
+8,base_paper_fids_cl,0.9975,0.9972932558994421,1.0,0.9974811083123425,0.0,0,FIDS_CL_Dynamic,0.0

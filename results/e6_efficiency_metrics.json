@@ -1,0 +1,9 @@
+{
+    "mean_orchestration_latency_ms": 0.25,
+    "std_orchestration_latency_ms": 0.7071067811865476,
+    "total_tool_calls_12_rounds": 48,
+    "tool_call_success_rate_percent": 100.0,
+    "verification_failure_count": 0,
+    "reputation_state_stability": "High (monotonic convergence on adversaries)",
+    "communication_payload_per_round_kb": 8.5
+}
