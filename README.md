@@ -149,6 +149,5 @@ Through iterative empirical profiling, two primary failure categories were ident
 ## 8. Authors & Submission Details
 
 * **Project Supervisor:** Meemon Khan
-* **Group Head:** [Insert Name] ([Insert Roll Number])
-* **Group Members:** [Member 2], [Member 3], [Member 4]
+* **Group Head:** Hassan Javaid 23i-0036
 * **Target Publication Venue:** IEEE Internet of Things Journal / IEEE Transactions on Information Forensics and Security
