@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated_utc": "2026-12-05T22:25:06.091522+00:00",
+    "generated_utc": "2026-12-05T23:17:33.163935+00:00",
     "python": "3.12.2",
     "torch": "2.14.1+cpu",
     "numpy": "2.5.5",
@@ -36,7 +36,7 @@
     "H1": {
       "title": "H1 - Byzantine poisoning resilience",
       "verdict": "PASS",
-      "headline": "agentic post-warm-up peak ASR 0.39% (target <=5%), final acc 99.90% (target >=95%); strongest baseline post-warm-up peak ASR 79.79%",
+      "headline": "agentic post-warm-up peak ASR 0.39% (target <=5%), final acc 99.90% (target >=95%); strongest adaptive baseline post-warm-up peak ASR 79.79%",
       "criteria": {
         "agentic_peak_asr_eval <= 0.05": true,
         "agentic_final_acc >= 0.95": true,
@@ -392,7 +392,7 @@
     },
     {
       "claim": "Orchestration latency",
-      "claimed": "0.25 ms (criterion <2500 ms)",
+      "claimed": "2.5 s (criterion <2500 ms)",
       "measured_mean": 0.13505714285714285,
       "measured_min": 0.124,
       "measured_max": 0.15914285714285717,
@@ -873,7 +873,7 @@
   },
   "bottom_line": [
     "Dataset: synthetic_ciciot2023_style (SYNTHETIC - not the real CIC-IoT2023)",
-    "H1 PASS: agentic post-warm-up peak ASR 0.39% (target <=5%), final acc 99.90% (target >=95%); strongest baseline post-warm-up peak ASR 79.79%.",
+    "H1 PASS: agentic post-warm-up peak ASR 0.39% (target <=5%), final acc 99.90% (target >=95%); strongest adaptive baseline post-warm-up peak ASR 79.79%.",
     "H2 PARTIAL: alpha=0.5: FER 0.41% (target <=2%), macro-F1 99.89% (target >=92%), gain vs static trim -0.02% (target >=6pp).",
     "H3 FAIL: client-level precision 90.00% (target >=98%), recall 53.33% (target >=98%), latency 0.135 ms (target <2500 ms).",
     "Gap 1 is visibly real against the base paper: FIDS-CL peak ASR 79.79%."

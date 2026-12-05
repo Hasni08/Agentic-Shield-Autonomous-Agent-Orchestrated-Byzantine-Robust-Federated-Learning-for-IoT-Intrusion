@@ -637,7 +637,7 @@ def build_report(df, provenance, args, seeds, rounds, unique_runs, elapsed):
             f"agentic post-warm-up peak ASR "
             f"{fmt(e3_peak['mean'] if e3_peak else None, True)} "
             f"(target <=5%), final acc {fmt(e3_acc['mean'] if e3_acc else None, True)} "
-            f"(target >=95%); strongest baseline post-warm-up peak ASR "
+            f"(target >=95%); strongest adaptive baseline post-warm-up peak ASR "
             f"{fmt(baseline_peak, True)}"
         ),
         "criteria": {
@@ -963,7 +963,7 @@ def build_report(df, provenance, args, seeds, rounds, unique_runs, elapsed):
     )
     add_claim(
         "Orchestration latency",
-        "0.25 ms (criterion <2500 ms)",
+        "2.5 s (criterion <2500 ms)",
         e3_lat,
         compare(e3_lat, 2500.0, "le"),
         "measures the deterministic policy, not an LLM call",

@@ -1,6 +1,6 @@
 # Agentic-Shield - Proposal Claim Evaluation
 
-Generated: `2026-12-05T22:25:06.091522+00:00`  
+Generated: `2026-12-05T23:17:33.163935+00:00`  
 Dataset: **synthetic_ciciot2023_style** (requested `auto`, data dir `D:\Hassan\Uni\7th sem\agentic ai\agentic-fl-iot-ids\data`)  
 
 > **WARNING:** the real CIC-IoT2023 CSVs were not found under `data/`. These results come from the synthetic CIC-IoT2023-style generator and must not be labelled as real CIC-IoT2023 results in a submission.
@@ -10,7 +10,7 @@ Seeds: 5 | Rounds: 8 | Warm-up excluded: 1 | Unique simulations: 90 | Wall clock
 
 | # | Hypothesis | Verdict | Key evidence |
 |---|---|---|---|
-| H1 | H1 - Byzantine poisoning resilience | **PASS** | agentic post-warm-up peak ASR 0.39% (target <=5%), final acc 99.90% (target >=95%); strongest baseline post-warm-up peak ASR 79.79% |
+| H1 | H1 - Byzantine poisoning resilience | **PASS** | agentic post-warm-up peak ASR 0.39% (target <=5%), final acc 99.90% (target >=95%); strongest adaptive baseline post-warm-up peak ASR 79.79% |
 | H2 | H2 - Non-IID diversity preservation | **PARTIAL** | alpha=0.5: FER 0.41% (target <=2%), macro-F1 99.89% (target >=92%), gain vs static trim -0.02% (target >=6pp) |
 | H3 | H3 - Agentic detection and overhead | **FAIL** | client-level precision 90.00% (target >=98%), recall 53.33% (target >=98%), latency 0.135 ms (target <2500 ms) |
 
@@ -62,7 +62,7 @@ Seeds: 5 | Rounds: 8 | Warm-up excluded: 1 | Unique simulations: 90 | Wall clock
 | Macro-F1 | >=92% (paper reports 99.8%) | 99.89% [99.72%-100.00%] | REPRODUCED |  |
 | Malicious-client detection precision | 100% (criterion >=98%) | 90.00% [50.00%-100.00%] | NOT REPRODUCED | client-level: malicious clients that are ever quarantined, over all clients ever quarantined |
 | Malicious-client detection recall | 100% (criterion >=98%) | 53.33% [33.33%-66.67%] | NOT REPRODUCED | client-level: fraction of malicious clients ever quarantined (micro-over-rounds recall is 22.86%) |
-| Orchestration latency | 0.25 ms (criterion <2500 ms) | 0.135 [0.124-0.159] | REPRODUCED | measures the deterministic policy, not an LLM call |
+| Orchestration latency | 2.5 s (criterion <2500 ms) | 0.135 [0.124-0.159] | REPRODUCED | measures the deterministic policy, not an LLM call |
 
 ## 3. Ablation and baseline summary
 
