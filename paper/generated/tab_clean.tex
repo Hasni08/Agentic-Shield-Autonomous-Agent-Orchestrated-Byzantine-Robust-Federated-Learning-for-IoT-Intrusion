@@ -1,0 +1,15 @@
+\begin{table*}[t]
+\centering
+\caption{Clean-network control (no adversary). The agentic supervisor must relax to FedAvg instead of quarantining honest clients.}
+\label{tab:clean}
+\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Configuration & Acc & Macro-F1 & FER & Aggregators \\
+\midrule
+Clean FedAvg (C0) & 99.85\,\% [99.42\,\%, 100.00\,\%] & 99.82\,\% [99.33\,\%, 100.00\,\%] & 0.00\,\% [0.00\,\%, 0.00\,\%] & FedAvg \\
+Clean coord.-median (C1) & 99.82\,\% [99.17\,\%, 100.00\,\%] & 99.77\,\% [99.02\,\%, 100.00\,\%] & 0.00\,\% [0.00\,\%, 0.00\,\%] & CoordinateMedian \\
+Clean agentic (C2) & 99.85\,\% [99.25\,\%, 100.00\,\%] & 99.83\,\% [99.13\,\%, 100.00\,\%] & 0.00\,\% [0.00\,\%, 0.00\,\%] & CoordinateMedian, FedAvg \\
+\bottomrule
+\end{tabular}
+\end{table*}

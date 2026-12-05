@@ -1,0 +1,15 @@
+\begin{table*}[t]
+\centering
+\caption{Proposal hypotheses evaluated against the measured simulation. Verdicts are produced by the evaluator, not assigned by hand.}
+\label{tab:hypotheses}
+\footnotesize
+\begin{tabular}{@{}llp{0.14\textwidth}p{0.55\textwidth}@{}}
+\toprule
+ID & Hypothesis & Verdict & Key evidence \\
+\midrule
+H1 & Byzantine poisoning resilience & PASS & post-warm-up peak ASR 0.39\,\% (target $\le$5\%), acc 99.90\,\% (target $\ge$95\%); strongest baseline 79.79\,\% \\
+H2 & Non-IID diversity preservation & PARTIAL & FER 0.41\,\% (target $\le$2\%), Macro-F1 99.89\,\% (target $\ge$92\%), gain vs static trim -0.02 pp \\
+H3 & Agentic detection and overhead & FAIL & precision 90.00\,\% (target $\ge$98\%), recall 53.33\,\% (target $\ge$98\%), latency 0.135 ms \\
+\bottomrule
+\end{tabular}
+\end{table*}

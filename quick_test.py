@@ -10,7 +10,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BASE_DIR)
 
 from src.config import default_config
-from src.data.dataset import CICIOT2023Benchmark
+from src.data.loader import build_benchmark
 from src.federated.client import IoTClient
 from src.federated.server import FederatedServer
 
@@ -21,8 +21,13 @@ def main():
     print("Threat Model: 30% Byzantine Attack (Clients 0, 1, 2 flipping Mirai -> Benign)")
     print("=" * 75)
 
-    print("\n1. Loading and partitioning CIC-IoT2023 benchmark across 10 IoT clients...")
-    bench = CICIOT2023Benchmark(default_config.dataset)
+    print("\n1. Loading and partitioning the intrusion benchmark across 10 IoT clients...")
+    bench = build_benchmark(
+        default_config.dataset,
+        dataset=os.environ.get("AGENTIC_SHIELD_DATASET", "auto"),
+        data_dir=os.path.join(BASE_DIR, "data"),
+    )
+    print(f"   [OK] Dataset: {bench.dataset_kind}")
     print(f"   [OK] Total Train Samples: {len(bench.y_train)} | Test Samples: {len(bench.y_test)}")
 
     clients = {}

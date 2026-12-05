@@ -145,7 +145,7 @@ class FederatedServer:
             vetted_cids = list(client_updates.keys())
             quarantined_cids = []
             selected_aggregator = self.config.ablation.default_aggregation_fallback
-            agg_params = {"beta": 0.15}
+            agg_params = {"beta": self.config.agent.trimmed_mean_beta}
             decision_latency = 0.0
             threat_level = "ABLATED"
 

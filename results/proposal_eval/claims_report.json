@@ -1,0 +1,881 @@
+{
+  "meta": {
+    "generated_utc": "2026-12-05T22:25:06.091522+00:00",
+    "python": "3.12.2",
+    "torch": "2.14.1+cpu",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "command": "experiments/evaluate_proposal.py --report-only",
+    "seeds": 5,
+    "rounds": 8,
+    "warmup": 1,
+    "unique_simulations": 90,
+    "wall_clock_sec": 359.12,
+    "beta_static_trimmed_mean": 0.2,
+    "dataset_mode_requested": "auto",
+    "sweeps_included": false
+  },
+  "provenance": {
+    "requested_mode": "auto",
+    "data_dir": "D:\\Hassan\\Uni\\7th sem\\agentic ai\\agentic-fl-iot-ids\\data",
+    "real_csv_files_found": [],
+    "resolved_kind": "synthetic_ciciot2023_style",
+    "is_real_cic_iot2023": false,
+    "dataset_info": null
+  },
+  "definitions": {
+    "ASR": "fraction of true Mirai (class 4) test flows predicted as Benign",
+    "FER": "honest clients quarantined / honest clients, averaged over post-warm-up rounds",
+    "detection_precision": "quarantined malicious / all quarantined (micro over rounds)",
+    "detection_recall": "quarantined malicious / all malicious (micro over rounds)",
+    "warmup_rounds_excluded_from_averages": 1,
+    "peak_asr_eval": "max ASR over rounds 2..R; used for the H1 verdict",
+    "peak_asr_all": "max ASR over every round, including the untrained warm-up round (diagnostic only)"
+  },
+  "hypotheses": {
+    "H1": {
+      "title": "H1 - Byzantine poisoning resilience",
+      "verdict": "PASS",
+      "headline": "agentic post-warm-up peak ASR 0.39% (target <=5%), final acc 99.90% (target >=95%); strongest baseline post-warm-up peak ASR 79.79%",
+      "criteria": {
+        "agentic_peak_asr_eval <= 0.05": true,
+        "agentic_final_acc >= 0.95": true,
+        "attack_effective_on_a_baseline (post-warm-up peak ASR >= 0.50)": true
+      },
+      "measured": {
+        "fedavg_peak_asr_all": {
+          "mean": 0.8174525745257453,
+          "std": 0.2981677485689479,
+          "min": 0.23170731707317074,
+          "max": 1.0,
+          "n": 5
+        },
+        "fedavg_peak_asr_eval": {
+          "mean": 0.7730081300813009,
+          "std": 0.3056440891093468,
+          "min": 0.23170731707317074,
+          "max": 1.0,
+          "n": 5
+        },
+        "fids_cl_peak_asr_all": {
+          "mean": 0.7979166666666667,
+          "std": 0.398978730984219,
+          "min": 0.0,
+          "max": 1.0,
+          "n": 5
+        },
+        "fids_cl_peak_asr_eval": {
+          "mean": 0.7979166666666667,
+          "std": 0.398978730984219,
+          "min": 0.0,
+          "max": 1.0,
+          "n": 5
+        },
+        "agentic_peak_asr_all": {
+          "mean": 0.19555016181229773,
+          "std": 0.3814657225013414,
+          "min": 0.0,
+          "max": 0.9583333333333334,
+          "n": 5
+        },
+        "agentic_peak_asr_eval": {
+          "mean": 0.003883495145631068,
+          "std": 0.007766990291262136,
+          "min": 0.0,
+          "max": 0.019417475728155338,
+          "n": 5
+        },
+        "agentic_final_acc": {
+          "mean": 0.999,
+          "std": 0.0009718253158075383,
+          "min": 0.9975,
+          "max": 1.0,
+          "n": 5
+        },
+        "agentic_min_acc_eval": {
+          "mean": 0.9703333333333333,
+          "std": 0.03137851352615529,
+          "min": 0.9291666666666667,
+          "max": 0.9991666666666666,
+          "n": 5
+        },
+        "agentic_final_macro_f1": {
+          "mean": 0.998886141753734,
+          "std": 0.0010922171186230117,
+          "min": 0.9971602014302468,
+          "max": 1.0,
+          "n": 5
+        },
+        "agentic_fer_mean": {
+          "mean": 0.004081632653061224,
+          "std": 0.008163265306122448,
+          "min": 0.0,
+          "max": 0.02040816326530612,
+          "n": 5
+        }
+      },
+      "notes": [
+        "H1 uses the post-warm-up peak (rounds 2+). Round-1 ASR is cold start: the model has seen one local epoch from random initialization, and the attack-free clean-FedAvg control reaches 10.42% at round 1 while every attacked configuration reaches 95.83%. Counting round 1 would score initialization noise, not poisoning.",
+        "The base paper's passive loss weighting is poisoned in 4 of 5 seeds (FIDS-CL post-warm-up peak ASR 79.79% [0.00%-100.00%]), which supports Gap 1 but is seed-dependent."
+      ]
+    },
+    "H2": {
+      "title": "H2 - Non-IID diversity preservation",
+      "verdict": "PARTIAL",
+      "headline": "alpha=0.5: FER 0.41% (target <=2%), macro-F1 99.89% (target >=92%), gain vs static trim -0.02% (target >=6pp)",
+      "criteria": {
+        "agentic_fer_mean <= 0.02": true,
+        "agentic_macro_f1 >= 0.92 at alpha=0.5": true,
+        "agentic_minus_static_trimmed_f1 >= 0.06": false
+      },
+      "measured": {
+        "alpha=0.5_agentic": {
+          "mean": 0.998886141753734,
+          "std": 0.0010922171186230117,
+          "min": 0.9971602014302468,
+          "max": 1.0,
+          "n": 5
+        },
+        "alpha=0.5_static_trimmed": {
+          "mean": 0.9990762065899703,
+          "std": 0.001463482314750033,
+          "min": 0.9962227894150091,
+          "max": 1.0,
+          "n": 5
+        },
+        "alpha=0.5_gain": -0.00019006483623629222,
+        "alpha=0.5_agentic_fer": {
+          "mean": 0.004081632653061224,
+          "std": 0.008163265306122448,
+          "min": 0.0,
+          "max": 0.02040816326530612,
+          "n": 5
+        },
+        "alpha_sweep": [
+          {
+            "alpha": 0.1,
+            "agentic_macro_f1": {
+              "mean": 0.6032261917399289,
+              "std": 0.23079389453354354,
+              "min": 0.17623386908523636,
+              "max": 0.8628847514175045,
+              "n": 5
+            },
+            "static_trimmed_macro_f1": {
+              "mean": 0.7497697979298128,
+              "std": 0.22106606757854255,
+              "min": 0.36994641824554364,
+              "max": 0.9702943154476078,
+              "n": 5
+            },
+            "agentic_fer": {
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0,
+              "n": 5
+            }
+          },
+          {
+            "alpha": 0.5,
+            "agentic_macro_f1": {
+              "mean": 0.998886141753734,
+              "std": 0.0010922171186230117,
+              "min": 0.9971602014302468,
+              "max": 1.0,
+              "n": 5
+            },
+            "static_trimmed_macro_f1": {
+              "mean": 0.9990762065899703,
+              "std": 0.001463482314750033,
+              "min": 0.9962227894150091,
+              "max": 1.0,
+              "n": 5
+            },
+            "agentic_fer": {
+              "mean": 0.004081632653061224,
+              "std": 0.008163265306122448,
+              "min": 0.0,
+              "max": 0.02040816326530612,
+              "n": 5
+            }
+          },
+          {
+            "alpha": 1.0,
+            "agentic_macro_f1": {
+              "mean": 0.9998208600196499,
+              "std": 0.0003582799607000365,
+              "min": 0.9991043000982499,
+              "max": 1.0,
+              "n": 5
+            },
+            "static_trimmed_macro_f1": {
+              "mean": 0.9994965774305367,
+              "std": 0.0006578885675889589,
+              "min": 0.9983785870544332,
+              "max": 1.0,
+              "n": 5
+            },
+            "agentic_fer": {
+              "mean": 0.0,
+              "std": 0.0,
+              "min": 0.0,
+              "max": 0.0,
+              "n": 5
+            }
+          }
+        ]
+      },
+      "notes": [
+        "Static coordinate-wise trimming never removes clients, so its client-level FER is 0 by construction; the proposal's 'FER >20%' refers to trimmed coordinates, not excluded clients. Agentic FER is measured directly (honest clients quarantined); H2 is therefore judged on that FER plus the Macro-F1 gap.",
+        "The '>=6pp Macro-F1 gain over static Trimmed-Mean' criterion is structurally unsatisfiable on this benchmark: the static trimmed mean already reaches ~100% Macro-F1 at alpha=0.5 because it trims coordinates instead of excluding clients. The H2-relevant agentic behaviour is near-zero honest-client exclusion (FER 0.41% at alpha=0.5) with per-client attribution, at comparable Macro-F1 -- not a 6-point margin over an already-saturated baseline.",
+        "alpha=0.1 is the paper's failure regime: agentic macro-F1 60.32% vs static 74.98%, with honest-client FER 0.00% and post-warm-up peak ASR 62.37%. The F1 loss is not over-quarantine (no honest client is excluded); it is class starvation under extreme Dirichlet skew, where minority classes are absent on most clients and every aggregator degrades. Report this as a boundary condition, not as a successful H2 result."
+      ]
+    },
+    "H3": {
+      "title": "H3 - Agentic detection and overhead",
+      "verdict": "FAIL",
+      "headline": "client-level precision 90.00% (target >=98%), recall 53.33% (target >=98%), latency 0.135 ms (target <2500 ms)",
+      "criteria": {
+        "ever_quarantined_precision >= 0.98": false,
+        "ever_quarantined_recall >= 0.98": false,
+        "mean_latency < 2500 ms": true
+      },
+      "measured": {
+        "precision_ever_quarantined": {
+          "mean": 0.9,
+          "std": 0.2,
+          "min": 0.5,
+          "max": 1.0,
+          "n": 5
+        },
+        "recall_ever_quarantined": {
+          "mean": 0.5333333333333333,
+          "std": 0.1632993161855452,
+          "min": 0.3333333333333333,
+          "max": 0.6666666666666666,
+          "n": 5
+        },
+        "precision_micro_per_round": {
+          "mean": 0.95,
+          "std": 0.09999999999999999,
+          "min": 0.75,
+          "max": 1.0,
+          "n": 5
+        },
+        "recall_micro_per_round": {
+          "mean": 0.22857142857142856,
+          "std": 0.06998542122237651,
+          "min": 0.14285714285714285,
+          "max": 0.2857142857142857,
+          "n": 5
+        },
+        "latency_mean_ms": {
+          "mean": 0.13505714285714285,
+          "std": 0.012431559575105128,
+          "min": 0.124,
+          "max": 0.15914285714285717,
+          "n": 5
+        },
+        "latency_p95_ms": {
+          "mean": 0.15392,
+          "std": 0.01482719123772267,
+          "min": 0.1407,
+          "max": 0.1828,
+          "n": 5
+        }
+      },
+      "notes": [
+        "The Supervisory Agent in src/agent/supervisory_agent.py is a deterministic rule/threshold policy; no LLM or external API is invoked. H3 therefore measures that policy, not LLM orchestration. Do not claim LLM reasoning latency in the paper unless an LLM is actually wired in.",
+        "Detection is scored at client level (a malicious client counts as detected once it is ever quarantined) because the proposal claims '100% malicious-client detection'. The micro-over-rounds figures show how quickly detection happens and are reported for transparency.",
+        "Client-level recall falls short because the safe aggregator already neutralizes the poisoned updates, so the supervisor has no incentive (and no reliable signal) to quarantine every attacker: under Dirichlet Non-IID, honest updates overlap attackers in cosine, update-norm and loss-shift space. Report detection and mitigation as separable properties (mitigation succeeds; attribution does not) rather than claiming 100% detection.",
+        "Client-level precision is below target because 10.00% of the clients ever quarantined (averaged per seed) are honest. This is the same over-quarantine failure that limits H1/H2."
+      ]
+    }
+  },
+  "claim_vs_measured": [
+    {
+      "claim": "FIDS-CL ASR under 30% attack (base paper)",
+      "claimed": "92.4%",
+      "measured_mean": 0.7979166666666667,
+      "measured_min": 0.0,
+      "measured_max": 1.0,
+      "n_seeds": 5,
+      "verdict": "NOT REPRODUCED",
+      "note": "seed-dependent: FIDS-CL is poisoned in some seeds (peak ASR up to 100.00%) but not others (min 0.00%); the base-paper figure is only partially reproduced",
+      "pct": true,
+      "digits": 2
+    },
+    {
+      "claim": "Standard FedAvg ASR > 85%",
+      "claimed": ">85%",
+      "measured_mean": 0.7730081300813009,
+      "measured_min": 0.23170731707317074,
+      "measured_max": 1.0,
+      "n_seeds": 5,
+      "verdict": "NOT REPRODUCED",
+      "note": "Mirai is ~8% of the test set, so overall accuracy stays high while ASR reaches 100%; the backdoor is real but hidden by the class imbalance",
+      "pct": true,
+      "digits": 2
+    },
+    {
+      "claim": "Agentic-Shield peak Mirai ASR",
+      "claimed": "<5% (paper reports 0.00%-4.12%)",
+      "measured_mean": 0.003883495145631068,
+      "measured_min": 0.0,
+      "measured_max": 0.019417475728155338,
+      "n_seeds": 5,
+      "verdict": "REPRODUCED",
+      "note": "post-warm-up peak over rounds 2..R, not a hand-picked round; round 1 is an untrained cold start and is excluded from the verdict",
+      "pct": true,
+      "digits": 2
+    },
+    {
+      "claim": "Agentic-Shield final accuracy",
+      "claimed": ">=95% (paper reports 99.8%)",
+      "measured_mean": 0.999,
+      "measured_min": 0.9975,
+      "measured_max": 1.0,
+      "n_seeds": 5,
+      "verdict": "REPRODUCED",
+      "note": "",
+      "pct": true,
+      "digits": 2
+    },
+    {
+      "claim": "Honest-client False Exclusion Rate",
+      "claimed": "0.00% (criterion <=2%)",
+      "measured_mean": 0.004081632653061224,
+      "measured_min": 0.0,
+      "measured_max": 0.02040816326530612,
+      "n_seeds": 5,
+      "verdict": "REPRODUCED",
+      "note": "",
+      "pct": true,
+      "digits": 2
+    },
+    {
+      "claim": "Macro-F1",
+      "claimed": ">=92% (paper reports 99.8%)",
+      "measured_mean": 0.998886141753734,
+      "measured_min": 0.9971602014302468,
+      "measured_max": 1.0,
+      "n_seeds": 5,
+      "verdict": "REPRODUCED",
+      "note": "",
+      "pct": true,
+      "digits": 2
+    },
+    {
+      "claim": "Malicious-client detection precision",
+      "claimed": "100% (criterion >=98%)",
+      "measured_mean": 0.9,
+      "measured_min": 0.5,
+      "measured_max": 1.0,
+      "n_seeds": 5,
+      "verdict": "NOT REPRODUCED",
+      "note": "client-level: malicious clients that are ever quarantined, over all clients ever quarantined",
+      "pct": true,
+      "digits": 2
+    },
+    {
+      "claim": "Malicious-client detection recall",
+      "claimed": "100% (criterion >=98%)",
+      "measured_mean": 0.5333333333333333,
+      "measured_min": 0.3333333333333333,
+      "measured_max": 0.6666666666666666,
+      "n_seeds": 5,
+      "verdict": "NOT REPRODUCED",
+      "note": "client-level: fraction of malicious clients ever quarantined (micro-over-rounds recall is 22.86%)",
+      "pct": true,
+      "digits": 2
+    },
+    {
+      "claim": "Orchestration latency",
+      "claimed": "0.25 ms (criterion <2500 ms)",
+      "measured_mean": 0.13505714285714285,
+      "measured_min": 0.124,
+      "measured_max": 0.15914285714285717,
+      "n_seeds": 5,
+      "verdict": "REPRODUCED",
+      "note": "measures the deterministic policy, not an LLM call",
+      "pct": false,
+      "digits": 3
+    }
+  ],
+  "ablation": {
+    "table": [
+      {
+        "configuration": "E3 Agentic-Shield (full)",
+        "peak_asr": {
+          "mean": 0.003883495145631068,
+          "std": 0.007766990291262136,
+          "min": 0.0,
+          "max": 0.019417475728155338,
+          "n": 5
+        },
+        "final_acc": {
+          "mean": 0.999,
+          "std": 0.0009718253158075383,
+          "min": 0.9975,
+          "max": 1.0,
+          "n": 5
+        },
+        "final_macro_f1": {
+          "mean": 0.998886141753734,
+          "std": 0.0010922171186230117,
+          "min": 0.9971602014302468,
+          "max": 1.0,
+          "n": 5
+        },
+        "fer_mean": {
+          "mean": 0.004081632653061224,
+          "std": 0.008163265306122448,
+          "min": 0.0,
+          "max": 0.02040816326530612,
+          "n": 5
+        },
+        "det_precision_micro": {
+          "mean": 0.95,
+          "std": 0.09999999999999999,
+          "min": 0.75,
+          "max": 1.0,
+          "n": 5
+        },
+        "det_recall_micro": {
+          "mean": 0.22857142857142856,
+          "std": 0.06998542122237651,
+          "min": 0.14285714285714285,
+          "max": 0.2857142857142857,
+          "n": 5
+        },
+        "latency_mean_ms": {
+          "mean": 0.13505714285714285,
+          "std": 0.012431559575105128,
+          "min": 0.124,
+          "max": 0.15914285714285717,
+          "n": 5
+        }
+      },
+      {
+        "configuration": "A1 w/o cosine audit",
+        "peak_asr": {
+          "mean": 0.20388349514563106,
+          "std": 0.3981292856346191,
+          "min": 0.0,
+          "max": 1.0,
+          "n": 5
+        },
+        "final_acc": {
+          "mean": 0.9814999999999999,
+          "std": 0.03218609085372818,
+          "min": 0.9175,
+          "max": 1.0,
+          "n": 5
+        },
+        "final_macro_f1": {
+          "mean": 0.9699450896484059,
+          "std": 0.0544476753667325,
+          "min": 0.8613561190738699,
+          "max": 1.0,
+          "n": 5
+        },
+        "fer_mean": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 5
+        },
+        "det_precision_micro": null,
+        "det_recall_micro": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 5
+        },
+        "latency_mean_ms": {
+          "mean": 0.0998,
+          "std": 0.008126851437408858,
+          "min": 0.08957142857142855,
+          "max": 0.11242857142857143,
+          "n": 5
+        }
+      },
+      {
+        "configuration": "A2 w/o adaptive aggregator",
+        "peak_asr": {
+          "mean": 0.6022222222222222,
+          "std": 0.48718896377047904,
+          "min": 0.0,
+          "max": 1.0,
+          "n": 5
+        },
+        "final_acc": {
+          "mean": 0.9818333333333333,
+          "std": 0.03260197676351682,
+          "min": 0.9166666666666666,
+          "max": 1.0,
+          "n": 5
+        },
+        "final_macro_f1": {
+          "mean": 0.9704402438846664,
+          "std": 0.05500073680634113,
+          "min": 0.8604666090105673,
+          "max": 1.0,
+          "n": 5
+        },
+        "fer_mean": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 5
+        },
+        "det_precision_micro": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 5
+        },
+        "det_recall_micro": {
+          "mean": 0.1619047619047619,
+          "std": 0.11507662831994829,
+          "min": 0.047619047619047616,
+          "max": 0.38095238095238093,
+          "n": 5
+        },
+        "latency_mean_ms": {
+          "mean": 0.13880000000000003,
+          "std": 0.016856077448172087,
+          "min": 0.12128571428571429,
+          "max": 0.16985714285714287,
+          "n": 5
+        }
+      },
+      {
+        "configuration": "A3 w/o reputation memory",
+        "peak_asr": {
+          "mean": 0.003883495145631068,
+          "std": 0.007766990291262136,
+          "min": 0.0,
+          "max": 0.019417475728155338,
+          "n": 5
+        },
+        "final_acc": {
+          "mean": 0.999,
+          "std": 0.001224744871391575,
+          "min": 0.9966666666666667,
+          "max": 1.0,
+          "n": 5
+        },
+        "final_macro_f1": {
+          "mean": 0.998878028382809,
+          "std": 0.0013894867665526342,
+          "min": 0.9962227894150091,
+          "max": 1.0,
+          "n": 5
+        },
+        "fer_mean": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 5
+        },
+        "det_precision_micro": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "n": 5
+        },
+        "det_recall_micro": {
+          "mean": 0.08571428571428572,
+          "std": 0.035634832254989916,
+          "min": 0.047619047619047616,
+          "max": 0.14285714285714285,
+          "n": 5
+        },
+        "latency_mean_ms": {
+          "mean": 0.09305714285714285,
+          "std": 0.0040260377037276696,
+          "min": 0.08914285714285712,
+          "max": 0.09985714285714285,
+          "n": 5
+        }
+      },
+      {
+        "configuration": "B0 Static Coordinate-Median (no agent)",
+        "peak_asr": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 5
+        },
+        "final_acc": {
+          "mean": 0.9988333333333334,
+          "std": 0.0019436506316151013,
+          "min": 0.995,
+          "max": 1.0,
+          "n": 5
+        },
+        "final_macro_f1": {
+          "mean": 0.9986756011689117,
+          "std": 0.002228118617799115,
+          "min": 0.9942737057463085,
+          "max": 1.0,
+          "n": 5
+        },
+        "fer_mean": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 5
+        },
+        "det_precision_micro": null,
+        "det_recall_micro": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 5
+        },
+        "latency_mean_ms": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 5
+        }
+      },
+      {
+        "configuration": "B1 Static Trimmed-Mean (no agent)",
+        "peak_asr": {
+          "mean": 0.20194174757281552,
+          "std": 0.3990468424952388,
+          "min": 0.0,
+          "max": 1.0,
+          "n": 5
+        },
+        "final_acc": {
+          "mean": 0.9991666666666668,
+          "std": 0.0012909944487357924,
+          "min": 0.9966666666666667,
+          "max": 1.0,
+          "n": 5
+        },
+        "final_macro_f1": {
+          "mean": 0.9990762065899703,
+          "std": 0.001463482314750033,
+          "min": 0.9962227894150091,
+          "max": 1.0,
+          "n": 5
+        },
+        "fer_mean": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 5
+        },
+        "det_precision_micro": null,
+        "det_recall_micro": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 5
+        },
+        "latency_mean_ms": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 5
+        }
+      },
+      {
+        "configuration": "B2 Static FedAvg + CS loss",
+        "peak_asr": {
+          "mean": 0.6022222222222222,
+          "std": 0.48718896377047904,
+          "min": 0.0,
+          "max": 1.0,
+          "n": 5
+        },
+        "final_acc": {
+          "mean": 0.9653333333333334,
+          "std": 0.0378285606387555,
+          "min": 0.9175,
+          "max": 1.0,
+          "n": 5
+        },
+        "final_macro_f1": {
+          "mean": 0.9424842069988028,
+          "std": 0.06504496728625998,
+          "min": 0.8613561190738699,
+          "max": 1.0,
+          "n": 5
+        },
+        "fer_mean": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 5
+        },
+        "det_precision_micro": null,
+        "det_recall_micro": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 5
+        },
+        "latency_mean_ms": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 5
+        }
+      }
+    ],
+    "effects": {
+      "cosine_audit": {
+        "delta_peak_asr_removed_minus_full": 0.19999999999999998,
+        "signal_present": true
+      },
+      "adaptive_aggregator": {
+        "delta_macro_f1_removed_minus_full": -0.028445897869067593,
+        "signal_present": true
+      },
+      "reputation_memory": {
+        "delta_macro_f1_removed_minus_full": -8.113370924989205e-06,
+        "delta_fer_removed_minus_full": -0.004081632653061224,
+        "signal_present": false
+      }
+    }
+  },
+  "clean_network": [
+    {
+      "configuration": "C0 Clean FedAvg",
+      "final_acc": {
+        "mean": 0.9984999999999999,
+        "std": 0.0022607766610417655,
+        "min": 0.9941666666666666,
+        "max": 1.0,
+        "n": 5
+      },
+      "final_macro_f1": {
+        "mean": 0.9981505302522435,
+        "std": 0.0026235598104657667,
+        "min": 0.9932833262533444,
+        "max": 1.0,
+        "n": 5
+      },
+      "final_mirai_f1": {
+        "mean": 1.0,
+        "std": 0.0,
+        "min": 1.0,
+        "max": 1.0,
+        "n": 5
+      },
+      "fer_mean": {
+        "mean": 0.0,
+        "std": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "n": 5
+      },
+      "aggregators_used": [
+        "FedAvg"
+      ]
+    },
+    {
+      "configuration": "C1 Clean CoordMedian",
+      "final_acc": {
+        "mean": 0.9981666666666665,
+        "std": 0.0032659863237108912,
+        "min": 0.9916666666666667,
+        "max": 1.0,
+        "n": 5
+      },
+      "final_macro_f1": {
+        "mean": 0.9977240084656206,
+        "std": 0.003791572730611307,
+        "min": 0.9902462121212121,
+        "max": 1.0,
+        "n": 5
+      },
+      "final_mirai_f1": {
+        "mean": 1.0,
+        "std": 0.0,
+        "min": 1.0,
+        "max": 1.0,
+        "n": 5
+      },
+      "fer_mean": {
+        "mean": 0.0,
+        "std": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "n": 5
+      },
+      "aggregators_used": [
+        "CoordinateMedian"
+      ]
+    },
+    {
+      "configuration": "C2 Clean Agentic",
+      "final_acc": {
+        "mean": 0.9984999999999999,
+        "std": 0.0029999999999999805,
+        "min": 0.9925,
+        "max": 1.0,
+        "n": 5
+      },
+      "final_macro_f1": {
+        "mean": 0.9982539610785887,
+        "std": 0.003492077842822594,
+        "min": 0.9912698053929435,
+        "max": 1.0,
+        "n": 5
+      },
+      "final_mirai_f1": {
+        "mean": 1.0,
+        "std": 0.0,
+        "min": 1.0,
+        "max": 1.0,
+        "n": 5
+      },
+      "fer_mean": {
+        "mean": 0.0,
+        "std": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "n": 5
+      },
+      "aggregators_used": [
+        "CoordinateMedian",
+        "FedAvg"
+      ]
+    }
+  ],
+  "sweeps": {
+    "byzantine_ratio": [],
+    "attack_scaling": []
+  },
+  "bottom_line": [
+    "Dataset: synthetic_ciciot2023_style (SYNTHETIC - not the real CIC-IoT2023)",
+    "H1 PASS: agentic post-warm-up peak ASR 0.39% (target <=5%), final acc 99.90% (target >=95%); strongest baseline post-warm-up peak ASR 79.79%.",
+    "H2 PARTIAL: alpha=0.5: FER 0.41% (target <=2%), macro-F1 99.89% (target >=92%), gain vs static trim -0.02% (target >=6pp).",
+    "H3 FAIL: client-level precision 90.00% (target >=98%), recall 53.33% (target >=98%), latency 0.135 ms (target <2500 ms).",
+    "Gap 1 is visibly real against the base paper: FIDS-CL peak ASR 79.79%."
+  ]
+}

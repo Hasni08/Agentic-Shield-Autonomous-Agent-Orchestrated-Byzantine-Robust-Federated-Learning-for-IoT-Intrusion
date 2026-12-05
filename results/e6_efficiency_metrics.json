@@ -1,6 +1,6 @@
 {
-    "mean_orchestration_latency_ms": 0.25,
-    "std_orchestration_latency_ms": 0.7071067811865476,
+    "mean_orchestration_latency_ms": 0.275,
+    "std_orchestration_latency_ms": 0.3011881234615431,
     "total_tool_calls_12_rounds": 48,
     "tool_call_success_rate_percent": 100.0,
     "verification_failure_count": 0,

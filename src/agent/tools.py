@@ -74,7 +74,8 @@ def tool_quarantine_client(reputations: Dict[int, float],
 def tool_select_aggregation(threat_level: str,
                             supported_aggregators: List[str],
                             ablation_enabled: bool = True,
-                            fallback_operator: str = "FedAvg") -> Dict[str, any]:
+                            fallback_operator: str = "FedAvg",
+                            trusted: bool = True) -> Dict[str, any]:
     """
     Tool 4: Dynamically selects aggregation algorithm based on active threat environment.
     Addresses Gap 2: Adaptive Operator Selection.
@@ -85,7 +86,15 @@ def tool_select_aggregation(threat_level: str,
             "params": {"beta": 0.15 if fallback_operator == "TrimmedMean" else 0.0},
             "reason": f"Ablation mode active: using fixed default operator {fallback_operator}"
         }
-        
+
+    if not trusted:
+        selected = "CoordinateMedian" if "CoordinateMedian" in supported_aggregators else "TrimmedMean"
+        return {
+            "selected_strategy": selected,
+            "params": {"beta": 0.20},
+            "reason": "Trust not yet established: safety-first robust aggregation before relaxing"
+        }
+
     if threat_level == "HIGH":
         selected = "CoordinateMedian" if "CoordinateMedian" in supported_aggregators else "TrimmedMean"
         params = {"beta": 0.20}

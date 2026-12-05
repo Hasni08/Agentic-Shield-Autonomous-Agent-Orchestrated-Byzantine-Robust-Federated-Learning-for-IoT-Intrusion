@@ -70,6 +70,13 @@ class AgentConfig:
         "FedAvg", "TrimmedMean", "CoordinateMedian"
     ])
     trimmed_mean_beta: float = 0.15
+    # Safety-first orchestration: run the robust operator until trust is earned,
+    # gate quarantine on BOTH geometric and loss evidence, and cap exclusions.
+    loss_shift_margin: float = 0.0
+    trust_rounds: int = 5
+    quarantine_strikes: int = 2
+    quarantine_release_rounds: int = 2
+    max_quarantine_fraction: float = 0.20
 
 @dataclass
 class ProjectConfig:

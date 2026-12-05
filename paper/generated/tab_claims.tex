@@ -1,0 +1,21 @@
+\begin{table*}[t]
+\centering
+\caption{Every claim from the Phase-1 proposal checked against the measured mean (and min--max where more than one seed was run). REPRODUCED/NOT REPRODUCED is computed from the threshold, not chosen.}
+\label{tab:claims}
+\scriptsize
+\begin{tabular}{@{}p{0.30\textwidth}p{0.18\textwidth}p{0.22\textwidth}p{0.16\textwidth}@{}}
+\toprule
+Claim & Claimed & Measured mean [min, max] & Verdict \\
+\midrule
+FIDS-CL ASR under 30\% attack (base paper) & 92.4\% & 79.79\,\% [0.00\,\%, 100.00\,\%] & NOT REPRODUCED \\
+Standard FedAvg ASR $>$ 85\% & $>$85\% & 77.30\,\% [23.17\,\%, 100.00\,\%] & NOT REPRODUCED \\
+Agentic-Shield peak Mirai ASR & $<$5\% (paper reports 0.00\%-4.12\%) & 0.39\,\% [0.00\,\%, 1.94\,\%] & REPRODUCED \\
+Agentic-Shield final accuracy & $>$=95\% (paper reports 99.8\%) & 99.90\,\% [99.75\,\%, 100.00\,\%] & REPRODUCED \\
+Honest-client False Exclusion Rate & 0.00\% (criterion $<$=2\%) & 0.41\,\% [0.00\,\%, 2.04\,\%] & REPRODUCED \\
+Macro-F1 & $>$=92\% (paper reports 99.8\%) & 99.89\,\% [99.72\,\%, 100.00\,\%] & REPRODUCED \\
+Malicious-client detection precision & 100\% (criterion $>$=98\%) & 90.00\,\% [50.00\,\%, 100.00\,\%] & NOT REPRODUCED \\
+Malicious-client detection recall & 100\% (criterion $>$=98\%) & 53.33\,\% [33.33\,\%, 66.67\,\%] & NOT REPRODUCED \\
+Orchestration latency & 0.25 ms (criterion $<$2500 ms) & 0.135 [0.124, 0.159] & REPRODUCED \\
+\bottomrule
+\end{tabular}
+\end{table*}

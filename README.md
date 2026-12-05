@@ -110,7 +110,33 @@ agentic-shield-iot-ids/
    cp .env.example .env
    ```
 
-4. **Run Unit Tests:**
+4. **Dataset setup (real CIC-IoT2023 vs synthetic fallback):**
+   By default all entry points (`quick_test.py`, `run_all_experiments.py`,
+   `experiments/evaluate_proposal.py`) use `AGENTIC_SHIELD_DATASET=auto`:
+   * if real CIC-IoT2023 CSV files are found under `data/` (recursively), they are used;
+   * otherwise the built-in **synthetic CIC-IoT2023-style generator** is used and a
+     warning is printed. The synthetic generator is *not* the real dataset and must
+     not be labelled as CIC-IoT2023 in a submission.
+
+   To use the real dataset:
+   1. Download CIC-IoT2023 from
+      [UNB CIC](https://www.unb.ca/cic/datasets/iotdataset-2023.html).
+   2. Place the CSV files anywhere under `data/` (per-attack files such as
+      `Mirai-greeth_flood.csv`, `Benign_Final.csv`, ... or one combined CSV with a
+      `label` column).
+   3. Run any script again. The loader selects the 34 flow features, maps the
+      attack labels onto the 8-class suite, stratified-samples 6,000 flows and
+      reuses the same Dirichlet partitioning.
+
+   Overrides:
+   ```bash
+   # Force one source (auto | real | synthetic)
+   export AGENTIC_SHIELD_DATASET=real
+   # Point at a different data directory
+   export CICIOT_DATA_DIR=/path/to/ciciot2023
+   ```
+
+5. **Run Unit Tests:**
    ```bash
    python -m unittest discover -s tests
    ```
@@ -149,5 +175,6 @@ Through iterative empirical profiling, two primary failure categories were ident
 ## 8. Authors & Submission Details
 
 * **Project Supervisor:** Meemon Khan
-* **Group Head:** Hassan Javaid 23i-0036
+* **Group Head:** [Insert Name] ([Insert Roll Number])
+* **Group Members:** [Member 2], [Member 3], [Member 4]
 * **Target Publication Venue:** IEEE Internet of Things Journal / IEEE Transactions on Information Forensics and Security

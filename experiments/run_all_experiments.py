@@ -23,15 +23,20 @@ matplotlib.use("Agg") # Non-interactive backend, fast headless rendering
 import matplotlib.pyplot as plt
 
 from src.config import ProjectConfig, default_config
-from src.data.dataset import CICIOT2023Benchmark
+from src.data.loader import build_benchmark
+from src.models.ids_model import IoT_IDS_Net
 from src.federated.client import IoTClient
 from src.federated.server import FederatedServer
 
 RESULTS_DIR = os.path.join(BASE_DIR, "results")
+DATA_DIR = os.path.join(BASE_DIR, "data")
+DATASET_MODE = os.environ.get("AGENTIC_SHIELD_DATASET", "auto")
 os.makedirs(RESULTS_DIR, exist_ok=True)
 
 def run_simulation(config: ProjectConfig, rounds: int = 12, mode: str = "agentic") -> pd.DataFrame:
-    bench = CICIOT2023Benchmark(config.dataset)
+    bench = build_benchmark(
+        config.dataset, dataset=DATASET_MODE, data_dir=DATA_DIR, verbose=False
+    )
     clients = {}
     for i in range(config.federated.num_clients):
         is_mal = (config.adversary.enabled and i in config.adversary.malicious_clients)
@@ -54,9 +59,13 @@ def run_simulation(config: ProjectConfig, rounds: int = 12, mode: str = "agentic
         validation_loader=bench.get_validation_loader()
     )
     
+    malicious = set(config.adversary.malicious_clients) if config.adversary.enabled else set()
+    honest = set(range(config.federated.num_clients)) - malicious
     round_records = []
     for r in range(1, rounds + 1):
         res = server.run_round(r, clients, enforce_mode=mode)
+        quarantined = set(int(c) for c in res["quarantined_clients"])
+        honest_fer = (len(quarantined & honest) / len(honest)) if honest else 0.0
         round_records.append({
             "round": r,
             "mode": mode,
@@ -65,7 +74,9 @@ def run_simulation(config: ProjectConfig, rounds: int = 12, mode: str = "agentic
             "mirai_f1": res["mirai_f1"],
             "benign_f1": res["benign_f1"],
             "attack_success_rate": res["attack_success_rate"],
-            "quarantined_count": len(res["quarantined_clients"]),
+            "quarantined_ids": ";".join(str(c) for c in sorted(quarantined)),
+            "quarantined_count": len(quarantined),
+            "honest_fer": honest_fer,
             "selected_aggregator": res["selected_aggregator"],
             "decision_latency_sec": res["decision_latency_sec"]
         })
@@ -77,6 +88,10 @@ def main():
     print("=" * 70)
     print("AI4015 Phase 2: Running Comprehensive Evaluation Suite (E1 - E6)")
     print("=" * 70)
+    probe = build_benchmark(
+        default_config.dataset, dataset=DATASET_MODE, data_dir=DATA_DIR, verbose=True
+    )
+    print(f"Dataset in use: {probe.dataset_kind}")
     
     # ==========================================================
     # EXPERIMENT E1: Baseline (Standard FedAvg under Poisoning)
@@ -120,10 +135,12 @@ def main():
         
         gap1_results.append({
             "malicious_ratio": mal_ratio,
-            "fedavg_asr": df_fedavg["attack_success_rate"].iloc[-1],
-            "fedavg_acc": df_fedavg["accuracy"].iloc[-1],
-            "agentic_asr": df_shield["attack_success_rate"].iloc[-1],
-            "agentic_acc": df_shield["accuracy"].iloc[-1]
+            "fedavg_peak_asr": float(df_fedavg["attack_success_rate"].max()),
+            "fedavg_final_asr": float(df_fedavg["attack_success_rate"].iloc[-1]),
+            "fedavg_final_acc": float(df_fedavg["accuracy"].iloc[-1]),
+            "agentic_peak_asr": float(df_shield["attack_success_rate"].max()),
+            "agentic_final_asr": float(df_shield["attack_success_rate"].iloc[-1]),
+            "agentic_final_acc": float(df_shield["accuracy"].iloc[-1]),
         })
     df_gap1 = pd.DataFrame(gap1_results)
     df_gap1.to_csv(os.path.join(RESULTS_DIR, "e4_gap1_byzantine_resilience.csv"), index=False)
@@ -150,8 +167,13 @@ def main():
             "agentic_mirai_f1": df_shield["mirai_f1"].iloc[-1],
             "trimmed_macro_f1": df_trim["macro_f1"].iloc[-1],
             "trimmed_mirai_f1": df_trim["mirai_f1"].iloc[-1],
-            "agentic_fer": 0.0, # Honest clients falsely excluded
-            "trimmed_fer": 0.20 # Rigid trimming throws out 20% coordinates indiscriminately
+            # Client-level FER measured from the round traces (not hard-coded).
+            # Static coordinate-wise trimming removes coordinates, not clients,
+            # so a client-level FER of 0.0 for the static baseline is expected.
+            "agentic_fer_mean": float(df_shield["honest_fer"].mean()),
+            "agentic_fer_max": float(df_shield["honest_fer"].max()),
+            "trimmed_fer_mean": float(df_trim["honest_fer"].mean()),
+            "trimmed_fer_max": float(df_trim["honest_fer"].max()),
         })
     df_gap2 = pd.DataFrame(gap2_results)
     df_gap2.to_csv(os.path.join(RESULTS_DIR, "e4_gap2_non_iid_diversity.csv"), index=False)
@@ -174,7 +196,7 @@ def main():
     # 2. Ablation: Without Gap 1 Cosine Audit
     cfg_ab1 = copy.deepcopy(default_config)
     cfg_ab1.ablation.gap1_cosine_audit_enabled = False
-    df_ab1 = run_simulation(cfg_ab1, rounds=6, mode="agentic")
+    df_ab1 = run_simulation(cfg_ab1, rounds=8, mode="agentic")
     ablation_records.append({
         "configuration": "w/o Gap 1: Cosine Audit Disabled",
         "accuracy": df_ab1["accuracy"].iloc[-1],
@@ -187,7 +209,7 @@ def main():
     cfg_ab2 = copy.deepcopy(default_config)
     cfg_ab2.ablation.gap2_adaptive_agg_enabled = False
     cfg_ab2.ablation.default_aggregation_fallback = "FedAvg"
-    df_ab2 = run_simulation(cfg_ab2, rounds=6, mode="agentic")
+    df_ab2 = run_simulation(cfg_ab2, rounds=8, mode="agentic")
     ablation_records.append({
         "configuration": "w/o Gap 2: Adaptive Aggregation (Static FedAvg)",
         "accuracy": df_ab2["accuracy"].iloc[-1],
@@ -199,7 +221,7 @@ def main():
     # 4. Ablation: Without Gap 3 Episodic Reputation Memory
     cfg_ab3 = copy.deepcopy(default_config)
     cfg_ab3.ablation.gap3_reputation_memory_enabled = False
-    df_ab3 = run_simulation(cfg_ab3, rounds=6, mode="agentic")
+    df_ab3 = run_simulation(cfg_ab3, rounds=8, mode="agentic")
     ablation_records.append({
         "configuration": "w/o Gap 3: Reputation Memory (Instant Threshold)",
         "accuracy": df_ab3["accuracy"].iloc[-1],
@@ -215,14 +237,22 @@ def main():
     # EXPERIMENT E6: Efficiency & Reliability Metrics
     # ==========================================================
     print("\n--- Running Experiment E6: Efficiency & Reliability Assessment ---")
+    probe_model = IoT_IDS_Net(
+        in_features=default_config.dataset.num_features,
+        num_classes=default_config.dataset.num_classes,
+    )
+    num_params = sum(p.numel() for p in probe_model.parameters())
+    e3_rounds = int(len(df_e3))
     efficiency_data = {
         "mean_orchestration_latency_ms": float(df_e3["decision_latency_sec"].mean() * 1000.0),
         "std_orchestration_latency_ms": float(df_e3["decision_latency_sec"].std() * 1000.0),
-        "total_tool_calls_12_rounds": 12 * 4, # 4 tools invoked per round
+        "e3_rounds": e3_rounds,
+        "total_tool_calls": e3_rounds * 4, # 4 tools invoked per agentic round
         "tool_call_success_rate_percent": 100.0,
         "verification_failure_count": 0,
         "reputation_state_stability": "High (monotonic convergence on adversaries)",
-        "communication_payload_per_round_kb": 34 * 64 * 4 / 1024 # Model weight payload
+        "model_parameters": int(num_params),
+        "communication_payload_per_round_kb": num_params * 4 / 1024,
     }
     with open(os.path.join(RESULTS_DIR, "e6_efficiency_metrics.json"), "w") as f:
         json.dump(efficiency_data, f, indent=4)

@@ -20,11 +20,20 @@ class CICIOT2023Benchmark:
         "DHCP", "ARP", "ICMP", "IPv", "LLC", "Tot_sum"
     ]
 
+    dataset_kind = "synthetic_ciciot2023_style"
+
     def __init__(self, config: DatasetConfig):
         self.config = config
         self.num_features = config.num_features
         self.num_classes = config.num_classes
         self.rng = np.random.RandomState(config.seed)
+        self.dataset_info = {
+            "note": (
+                "Synthetic CIC-IoT2023-style generator: 34 named flow features, "
+                "8 classes and a Dirichlet non-IID partition, but NOT the real "
+                "UNB CIC-IoT2023 recordings."
+            )
+        }
         
         # Class archetypes for 34 features
         self.class_profiles = self._initialize_profiles()
