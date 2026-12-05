@@ -13,6 +13,30 @@
 
 ---
 
+## Verify the results (start here)
+
+Every number reported in the paper can be checked from this repository:
+
+| Check | File |
+|---|---|
+| Hypothesis verdicts and quoted numbers (H1 PASS, H2 PARTIAL, H3 FAIL) | `results/proposal_eval/claims_report.md` |
+| Per-seed values | `results/proposal_eval/metrics_by_seed.csv` |
+| Medians and ranges per experiment | `results/proposal_eval/summary.csv` |
+| Round-by-round traces | `results/proposal_eval/runs/<experiment>/seed<N>/rounds.csv` |
+| Figures used in the paper | `results/proposal_eval/figures/` |
+
+To reproduce:
+
+```bash
+pip install -r requirements.txt
+python experiments/evaluate_proposal.py --report-only   # seconds: rebuild report + figures from committed CSVs
+python experiments/evaluate_proposal.py --no-sweeps    # ~6 min: fresh 5-seed, 90-simulation run
+```
+
+Notes: results use the synthetic CIC-IoT2023-style generator (see Section 5 for real data); the manuscript and its LaTeX table generator are not part of this repository, so the report and CSVs above are the verification source; runs are seeded, so the same dependency versions reproduce the numbers.
+
+---
+
 ## 1. Project Overview & Architecture
 
 **Agentic-Shield** is an autonomous, privacy-preserving cybersecurity framework engineered for heterogeneous Internet of Things (IoT) ecosystems. Traditional Federated Learning (FL) intrusion detection systems (such as *Lin et al., IEEE IoT-J 2025*) rely on static averaging or passive loss-based weighting, leaving them critically vulnerable to **Byzantine model-poisoning and targeted label-flipping attacks**. Furthermore, rigid robust aggregators (like coordinate-wise Trimmed-Mean) indiscriminately penalize legitimate non-IID statistical variation from specialized IoT sensors.
