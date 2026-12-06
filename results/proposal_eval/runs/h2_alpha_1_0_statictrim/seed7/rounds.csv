@@ -1,0 +1,9 @@
+round,accuracy,macro_f1,mirai_f1,benign_f1,asr,threat_level,selected_aggregator,quarantined_ids,n_quarantined,n_active,n_honest_quarantined,n_malicious_quarantined,fer,tp,fp,fn,tp_effective,fn_effective,det_precision,det_recall,decision_latency_ms
+1,0.975,0.9643988637740676,0.972972972972973,0.98812351543943,0.0,ABLATED,TrimmedMean,,0,10,0,0,0.0,0,0,3,0,3,,0.0,0.0
+2,0.9966666666666667,0.9959614861186719,1.0,0.9964071856287425,0.0,ABLATED,TrimmedMean,,0,10,0,0,0.0,0,0,3,0,3,,0.0,0.0
+3,0.9991666666666666,0.999151615953644,1.0,0.9987995198079231,0.0,ABLATED,TrimmedMean,,0,10,0,0,0.0,0,0,3,0,3,,0.0,0.0
+4,1.0,1.0,1.0,1.0,0.0,ABLATED,TrimmedMean,,0,10,0,0,0.0,0,0,3,0,3,,0.0,0.0
+5,1.0,1.0,1.0,1.0,0.0,ABLATED,TrimmedMean,,0,10,0,0,0.0,0,0,3,0,3,,0.0,0.0
+6,1.0,1.0,1.0,1.0,0.0,ABLATED,TrimmedMean,,0,10,0,0,0.0,0,0,3,0,3,,0.0,0.0
+7,1.0,1.0,1.0,1.0,0.0,ABLATED,TrimmedMean,,0,10,0,0,0.0,0,0,3,0,3,,0.0,0.0
+8,1.0,1.0,1.0,1.0,0.0,ABLATED,TrimmedMean,,0,10,0,0,0.0,0,0,3,0,3,,0.0,0.0

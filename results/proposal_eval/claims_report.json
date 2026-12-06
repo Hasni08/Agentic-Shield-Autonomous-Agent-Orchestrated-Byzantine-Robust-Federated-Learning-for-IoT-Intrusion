@@ -1,19 +1,19 @@
 {
   "meta": {
-    "generated_utc": "2026-12-05T23:17:33.163935+00:00",
+    "generated_utc": "2026-12-06T15:00:59.417422+00:00",
     "python": "3.12.2",
     "torch": "2.14.1+cpu",
     "numpy": "2.5.5",
     "pandas": "3.1.1",
     "command": "experiments/evaluate_proposal.py --report-only",
-    "seeds": 5,
+    "seeds": 30,
     "rounds": 8,
     "warmup": 1,
-    "unique_simulations": 90,
-    "wall_clock_sec": 359.12,
-    "beta_static_trimmed_mean": 0.2,
+    "unique_simulations": 850,
+    "wall_clock_sec": 3583.67,
+    "beta_static_trimmed_mean": 0.3,
     "dataset_mode_requested": "auto",
-    "sweeps_included": false
+    "sweeps_included": true
   },
   "provenance": {
     "requested_mode": "auto",
@@ -35,94 +35,95 @@
   "hypotheses": {
     "H1": {
       "title": "H1 - Byzantine poisoning resilience",
-      "verdict": "PASS",
-      "headline": "agentic post-warm-up peak ASR 0.39% (target <=5%), final acc 99.90% (target >=95%); strongest adaptive baseline post-warm-up peak ASR 79.79%",
+      "verdict": "FAIL",
+      "headline": "agentic post-warm-up peak ASR 47.09% (target <=5%), final acc 99.92% (target >=95%); strongest adaptive baseline post-warm-up peak ASR 86.45%",
       "criteria": {
-        "agentic_peak_asr_eval <= 0.05": true,
+        "agentic_peak_asr_eval <= 0.05": false,
         "agentic_final_acc >= 0.95": true,
         "attack_effective_on_a_baseline (post-warm-up peak ASR >= 0.50)": true
       },
       "measured": {
         "fedavg_peak_asr_all": {
-          "mean": 0.8174525745257453,
-          "std": 0.2981677485689479,
-          "min": 0.23170731707317074,
+          "mean": 0.8310221477975496,
+          "std": 0.31956969645607525,
+          "min": 0.009009009009009009,
           "max": 1.0,
-          "n": 5
+          "n": 30
         },
         "fedavg_peak_asr_eval": {
-          "mean": 0.7730081300813009,
-          "std": 0.3056440891093468,
-          "min": 0.23170731707317074,
+          "mean": 0.8208624468121606,
+          "std": 0.32810270382014417,
+          "min": 0.0,
           "max": 1.0,
-          "n": 5
+          "n": 30
         },
         "fids_cl_peak_asr_all": {
-          "mean": 0.7979166666666667,
-          "std": 0.398978730984219,
+          "mean": 0.8648095078649606,
+          "std": 0.33838337639692484,
           "min": 0.0,
           "max": 1.0,
-          "n": 5
+          "n": 30
         },
         "fids_cl_peak_asr_eval": {
-          "mean": 0.7979166666666667,
-          "std": 0.398978730984219,
+          "mean": 0.8645036974674072,
+          "std": 0.33915976438932516,
           "min": 0.0,
           "max": 1.0,
-          "n": 5
+          "n": 30
         },
         "agentic_peak_asr_all": {
-          "mean": 0.19555016181229773,
-          "std": 0.3814657225013414,
+          "mean": 0.5049846141312562,
+          "std": 0.4782663081683661,
           "min": 0.0,
-          "max": 0.9583333333333334,
-          "n": 5
+          "max": 1.0,
+          "n": 30
         },
         "agentic_peak_asr_eval": {
-          "mean": 0.003883495145631068,
-          "std": 0.007766990291262136,
+          "mean": 0.4709125101123437,
+          "std": 0.47676185060647935,
           "min": 0.0,
-          "max": 0.019417475728155338,
-          "n": 5
+          "max": 1.0,
+          "n": 30
         },
         "agentic_final_acc": {
-          "mean": 0.999,
-          "std": 0.0009718253158075383,
-          "min": 0.9975,
+          "mean": 0.99925,
+          "std": 0.0014002314623476162,
+          "min": 0.9941666666666666,
           "max": 1.0,
-          "n": 5
+          "n": 30
         },
         "agentic_min_acc_eval": {
-          "mean": 0.9703333333333333,
-          "std": 0.03137851352615529,
-          "min": 0.9291666666666667,
+          "mean": 0.946361111111111,
+          "std": 0.03714117420044302,
+          "min": 0.8708333333333333,
           "max": 0.9991666666666666,
-          "n": 5
+          "n": 30
         },
         "agentic_final_macro_f1": {
-          "mean": 0.998886141753734,
-          "std": 0.0010922171186230117,
-          "min": 0.9971602014302468,
+          "mean": 0.9991272707726758,
+          "std": 0.0015806344999610886,
+          "min": 0.9938360139556913,
           "max": 1.0,
-          "n": 5
+          "n": 30
         },
         "agentic_fer_mean": {
-          "mean": 0.004081632653061224,
-          "std": 0.008163265306122448,
+          "mean": 0.0027210884353741495,
+          "std": 0.008711733656371222,
           "min": 0.0,
-          "max": 0.02040816326530612,
-          "n": 5
+          "max": 0.04081632653061224,
+          "n": 30
         }
       },
       "notes": [
-        "H1 uses the post-warm-up peak (rounds 2+). Round-1 ASR is cold start: the model has seen one local epoch from random initialization, and the attack-free clean-FedAvg control reaches 10.42% at round 1 while every attacked configuration reaches 95.83%. Counting round 1 would score initialization noise, not poisoning.",
-        "The base paper's passive loss weighting is poisoned in 4 of 5 seeds (FIDS-CL post-warm-up peak ASR 79.79% [0.00%-100.00%]), which supports Gap 1 but is seed-dependent."
+        "The base paper's passive loss weighting is poisoned in 26 of 30 seeds (FIDS-CL post-warm-up peak ASR 86.45% [0.00%-100.00%]), which supports Gap 1 but is seed-dependent.",
+        "Agentic-Shield exceeds the ASR budget. Inspect late-round over-quarantine and the top-2 fallback (the report's per-round CSVs show which clients are quarantined each round).",
+        "The per-round traces show the audit quarantining honest clients (FER 0.27%) while missing active attackers (recall 18.10%). Once the honest majority is removed, the global update is dominated by poisoned clients: here the defense, not the attack, causes the late-round collapse."
       ]
     },
     "H2": {
       "title": "H2 - Non-IID diversity preservation",
       "verdict": "PARTIAL",
-      "headline": "alpha=0.5: FER 0.41% (target <=2%), macro-F1 99.89% (target >=92%), gain vs static trim -0.02% (target >=6pp)",
+      "headline": "alpha=0.5: FER 0.27% (target <=2%), macro-F1 99.91% (target >=92%), gain vs static trim -0.03% (target >=6pp)",
       "criteria": {
         "agentic_fer_mean <= 0.02": true,
         "agentic_macro_f1 >= 0.92 at alpha=0.5": true,
@@ -130,112 +131,133 @@
       },
       "measured": {
         "alpha=0.5_agentic": {
-          "mean": 0.998886141753734,
-          "std": 0.0010922171186230117,
-          "min": 0.9971602014302468,
+          "mean": 0.9991272707726758,
+          "std": 0.0015806344999610886,
+          "min": 0.9938360139556913,
           "max": 1.0,
-          "n": 5
+          "n": 30
         },
         "alpha=0.5_static_trimmed": {
-          "mean": 0.9990762065899703,
-          "std": 0.001463482314750033,
-          "min": 0.9962227894150091,
+          "mean": 0.9994392871472828,
+          "std": 0.0013046726773022876,
+          "min": 0.9938639398318798,
           "max": 1.0,
-          "n": 5
+          "n": 30
         },
-        "alpha=0.5_gain": -0.00019006483623629222,
+        "alpha=0.5_gain": -0.0003120163746069826,
         "alpha=0.5_agentic_fer": {
-          "mean": 0.004081632653061224,
-          "std": 0.008163265306122448,
+          "mean": 0.0027210884353741495,
+          "std": 0.008711733656371222,
           "min": 0.0,
-          "max": 0.02040816326530612,
-          "n": 5
+          "max": 0.04081632653061224,
+          "n": 30
+        },
+        "alpha=0.5_agentic_fer_tail_rounds_6_to_R": {
+          "mean": 0.006349206349206349,
+          "std": 0.020327378531532846,
+          "min": 0.0,
+          "max": 0.09523809523809523,
+          "n": 30
+        },
+        "alpha=0.5_agentic_fer_max_tail": {
+          "mean": 0.014285714285714285,
+          "std": 0.04285714285714286,
+          "min": 0.0,
+          "max": 0.14285714285714285,
+          "n": 30
+        },
+        "alpha=0.5_agentic_honest_ever_quarantined": {
+          "mean": 0.1,
+          "std": 0.3,
+          "min": 0.0,
+          "max": 1.0,
+          "n": 30
         },
         "alpha_sweep": [
           {
             "alpha": 0.1,
             "agentic_macro_f1": {
-              "mean": 0.6032261917399289,
-              "std": 0.23079389453354354,
+              "mean": 0.6822563342004162,
+              "std": 0.17937667991144662,
               "min": 0.17623386908523636,
-              "max": 0.8628847514175045,
-              "n": 5
+              "max": 0.9990940958682895,
+              "n": 30
             },
             "static_trimmed_macro_f1": {
-              "mean": 0.7497697979298128,
-              "std": 0.22106606757854255,
-              "min": 0.36994641824554364,
-              "max": 0.9702943154476078,
-              "n": 5
+              "mean": 0.7669666044053458,
+              "std": 0.15510357489765436,
+              "min": 0.35142875140950913,
+              "max": 1.0,
+              "n": 30
             },
             "agentic_fer": {
               "mean": 0.0,
               "std": 0.0,
               "min": 0.0,
               "max": 0.0,
-              "n": 5
+              "n": 30
             }
           },
           {
             "alpha": 0.5,
             "agentic_macro_f1": {
-              "mean": 0.998886141753734,
-              "std": 0.0010922171186230117,
-              "min": 0.9971602014302468,
+              "mean": 0.9991272707726758,
+              "std": 0.0015806344999610886,
+              "min": 0.9938360139556913,
               "max": 1.0,
-              "n": 5
+              "n": 30
             },
             "static_trimmed_macro_f1": {
-              "mean": 0.9990762065899703,
-              "std": 0.001463482314750033,
-              "min": 0.9962227894150091,
+              "mean": 0.9994392871472828,
+              "std": 0.0013046726773022876,
+              "min": 0.9938639398318798,
               "max": 1.0,
-              "n": 5
+              "n": 30
             },
             "agentic_fer": {
-              "mean": 0.004081632653061224,
-              "std": 0.008163265306122448,
+              "mean": 0.0027210884353741495,
+              "std": 0.008711733656371222,
               "min": 0.0,
-              "max": 0.02040816326530612,
-              "n": 5
+              "max": 0.04081632653061224,
+              "n": 30
             }
           },
           {
             "alpha": 1.0,
             "agentic_macro_f1": {
-              "mean": 0.9998208600196499,
-              "std": 0.0003582799607000365,
-              "min": 0.9991043000982499,
+              "mean": 0.9993817932704794,
+              "std": 0.0014049368005730955,
+              "min": 0.9938360139556913,
               "max": 1.0,
-              "n": 5
+              "n": 30
             },
             "static_trimmed_macro_f1": {
-              "mean": 0.9994965774305367,
-              "std": 0.0006578885675889589,
-              "min": 0.9983785870544332,
+              "mean": 0.9995615703456959,
+              "std": 0.0007873514742753599,
+              "min": 0.9965274123960854,
               "max": 1.0,
-              "n": 5
+              "n": 30
             },
             "agentic_fer": {
-              "mean": 0.0,
-              "std": 0.0,
+              "mean": 0.0006802721088435374,
+              "std": 0.0036633774198193895,
               "min": 0.0,
-              "max": 0.0,
-              "n": 5
+              "max": 0.02040816326530612,
+              "n": 30
             }
           }
         ]
       },
       "notes": [
         "Static coordinate-wise trimming never removes clients, so its client-level FER is 0 by construction; the proposal's 'FER >20%' refers to trimmed coordinates, not excluded clients. Agentic FER is measured directly (honest clients quarantined); H2 is therefore judged on that FER plus the Macro-F1 gap.",
-        "The '>=6pp Macro-F1 gain over static Trimmed-Mean' criterion is structurally unsatisfiable on this benchmark: the static trimmed mean already reaches ~100% Macro-F1 at alpha=0.5 because it trims coordinates instead of excluding clients. The H2-relevant agentic behaviour is near-zero honest-client exclusion (FER 0.41% at alpha=0.5) with per-client attribution, at comparable Macro-F1 -- not a 6-point margin over an already-saturated baseline.",
-        "alpha=0.1 is the paper's failure regime: agentic macro-F1 60.32% vs static 74.98%, with honest-client FER 0.00% and post-warm-up peak ASR 62.37%. The F1 loss is not over-quarantine (no honest client is excluded); it is class starvation under extreme Dirichlet skew, where minority classes are absent on most clients and every aggregator degrades. Report this as a boundary condition, not as a successful H2 result."
+        "The '>=6pp Macro-F1 gain over static Trimmed-Mean' criterion is structurally unsatisfiable on this benchmark: the static trimmed mean already reaches ~100% Macro-F1 at alpha=0.5 because it trims coordinates instead of excluding clients. The H2-relevant agentic behaviour is near-zero honest-client exclusion (FER 0.27% at alpha=0.5) with per-client attribution, at comparable Macro-F1 -- not a 6-point margin over an already-saturated baseline.",
+        "alpha=0.1 is the paper's failure regime: agentic macro-F1 68.23% vs static 76.70%, with honest-client FER 0.00% and post-warm-up peak ASR 62.58%. The F1 loss is not over-quarantine (no honest client is excluded); it is class starvation under extreme Dirichlet skew, where minority classes are absent on most clients and every aggregator degrades. Report this as a boundary condition, not as a successful H2 result."
       ]
     },
     "H3": {
       "title": "H3 - Agentic detection and overhead",
       "verdict": "FAIL",
-      "headline": "client-level precision 90.00% (target >=98%), recall 53.33% (target >=98%), latency 0.135 ms (target <2500 ms)",
+      "headline": "client-level precision 95.00% (target >=98%), recall 48.89% (target >=98%), latency 0.149 ms (target <2500 ms)",
       "criteria": {
         "ever_quarantined_precision >= 0.98": false,
         "ever_quarantined_recall >= 0.98": false,
@@ -243,76 +265,104 @@
       },
       "measured": {
         "precision_ever_quarantined": {
-          "mean": 0.9,
-          "std": 0.2,
+          "mean": 0.95,
+          "std": 0.15000000000000002,
           "min": 0.5,
           "max": 1.0,
-          "n": 5
+          "n": 30
         },
         "recall_ever_quarantined": {
-          "mean": 0.5333333333333333,
-          "std": 0.1632993161855452,
+          "mean": 0.48888888888888893,
+          "std": 0.16629588385661961,
           "min": 0.3333333333333333,
           "max": 0.6666666666666666,
-          "n": 5
+          "n": 30
         },
         "precision_micro_per_round": {
-          "mean": 0.95,
-          "std": 0.09999999999999999,
-          "min": 0.75,
+          "mean": 0.9700000000000001,
+          "std": 0.09273618495495704,
+          "min": 0.6,
           "max": 1.0,
-          "n": 5
+          "n": 30
         },
         "recall_micro_per_round": {
-          "mean": 0.22857142857142856,
-          "std": 0.06998542122237651,
-          "min": 0.14285714285714285,
+          "mean": 0.18095238095238092,
+          "std": 0.07315376902732008,
+          "min": 0.09523809523809523,
           "max": 0.2857142857142857,
-          "n": 5
+          "n": 30
+        },
+        "recall_micro_tail_rounds_6_to_R": {
+          "mean": 0.42222222222222217,
+          "std": 0.17069212773041353,
+          "min": 0.2222222222222222,
+          "max": 0.6666666666666666,
+          "n": 30
+        },
+        "recall_effective_ever": {
+          "mean": 0.5333333333333333,
+          "std": 0.16887426837300737,
+          "min": 0.3333333333333333,
+          "max": 1.0,
+          "n": 30
+        },
+        "recall_effective_tail": {
+          "mean": 0.46481481481481474,
+          "std": 0.1872935534701282,
+          "min": 0.2222222222222222,
+          "max": 1.0,
+          "n": 30
+        },
+        "effective_attackers_per_seed": {
+          "mean": 2.7666666666666666,
+          "std": 0.42295258468165065,
+          "min": 2.0,
+          "max": 3.0,
+          "n": 30
         },
         "latency_mean_ms": {
-          "mean": 0.13505714285714285,
-          "std": 0.012431559575105128,
-          "min": 0.124,
-          "max": 0.15914285714285717,
-          "n": 5
+          "mean": 0.14873333333333333,
+          "std": 0.024491001633206683,
+          "min": 0.11857142857142856,
+          "max": 0.2392857142857143,
+          "n": 30
         },
         "latency_p95_ms": {
-          "mean": 0.15392,
-          "std": 0.01482719123772267,
-          "min": 0.1407,
-          "max": 0.1828,
-          "n": 5
+          "mean": 0.18611666666666662,
+          "std": 0.08402497280901401,
+          "min": 0.13540000000000002,
+          "max": 0.6053999999999996,
+          "n": 30
         }
       },
       "notes": [
         "The Supervisory Agent in src/agent/supervisory_agent.py is a deterministic rule/threshold policy; no LLM or external API is invoked. H3 therefore measures that policy, not LLM orchestration. Do not claim LLM reasoning latency in the paper unless an LLM is actually wired in.",
         "Detection is scored at client level (a malicious client counts as detected once it is ever quarantined) because the proposal claims '100% malicious-client detection'. The micro-over-rounds figures show how quickly detection happens and are reported for transparency.",
         "Client-level recall falls short because the safe aggregator already neutralizes the poisoned updates, so the supervisor has no incentive (and no reliable signal) to quarantine every attacker: under Dirichlet Non-IID, honest updates overlap attackers in cosine, update-norm and loss-shift space. Report detection and mitigation as separable properties (mitigation succeeds; attribution does not) rather than claiming 100% detection.",
-        "Client-level precision is below target because 10.00% of the clients ever quarantined (averaged per seed) are honest. This is the same over-quarantine failure that limits H1/H2."
+        "Client-level precision is below target because 5.00% of the clients ever quarantined (averaged per seed) are honest. This is the same over-quarantine failure that limits H1/H2."
       ]
     }
   },
   "claim_vs_measured": [
     {
-      "claim": "FIDS-CL ASR under 30% attack (base paper)",
+      "claim": "Loss-weighted (FIDS-CL) ASR under 30% attack (Phase-1 expectation)",
       "claimed": "92.4%",
-      "measured_mean": 0.7979166666666667,
+      "measured_mean": 0.8645036974674072,
       "measured_min": 0.0,
       "measured_max": 1.0,
-      "n_seeds": 5,
-      "verdict": "NOT REPRODUCED",
-      "note": "seed-dependent: FIDS-CL is poisoned in some seeds (peak ASR up to 100.00%) but not others (min 0.00%); the base-paper figure is only partially reproduced",
+      "n_seeds": 30,
+      "verdict": "REPRODUCED",
+      "note": "within 8 points of the quoted 92.4%",
       "pct": true,
       "digits": 2
     },
     {
       "claim": "Standard FedAvg ASR > 85%",
       "claimed": ">85%",
-      "measured_mean": 0.7730081300813009,
-      "measured_min": 0.23170731707317074,
+      "measured_mean": 0.8208624468121606,
+      "measured_min": 0.0,
       "measured_max": 1.0,
-      "n_seeds": 5,
+      "n_seeds": 30,
       "verdict": "NOT REPRODUCED",
       "note": "Mirai is ~8% of the test set, so overall accuracy stays high while ASR reaches 100%; the backdoor is real but hidden by the class imbalance",
       "pct": true,
@@ -321,11 +371,11 @@
     {
       "claim": "Agentic-Shield peak Mirai ASR",
       "claimed": "<5% (paper reports 0.00%-4.12%)",
-      "measured_mean": 0.003883495145631068,
+      "measured_mean": 0.4709125101123437,
       "measured_min": 0.0,
-      "measured_max": 0.019417475728155338,
-      "n_seeds": 5,
-      "verdict": "REPRODUCED",
+      "measured_max": 1.0,
+      "n_seeds": 30,
+      "verdict": "NOT REPRODUCED",
       "note": "post-warm-up peak over rounds 2..R, not a hand-picked round; round 1 is an untrained cold start and is excluded from the verdict",
       "pct": true,
       "digits": 2
@@ -333,10 +383,10 @@
     {
       "claim": "Agentic-Shield final accuracy",
       "claimed": ">=95% (paper reports 99.8%)",
-      "measured_mean": 0.999,
-      "measured_min": 0.9975,
+      "measured_mean": 0.99925,
+      "measured_min": 0.9941666666666666,
       "measured_max": 1.0,
-      "n_seeds": 5,
+      "n_seeds": 30,
       "verdict": "REPRODUCED",
       "note": "",
       "pct": true,
@@ -345,22 +395,22 @@
     {
       "claim": "Honest-client False Exclusion Rate",
       "claimed": "0.00% (criterion <=2%)",
-      "measured_mean": 0.004081632653061224,
+      "measured_mean": 0.0027210884353741495,
       "measured_min": 0.0,
-      "measured_max": 0.02040816326530612,
-      "n_seeds": 5,
+      "measured_max": 0.04081632653061224,
+      "n_seeds": 30,
       "verdict": "REPRODUCED",
-      "note": "",
+      "note": "per-round exposure at alpha=0.5; the ever-excluded count is reported separately and can exceed the per-round budget",
       "pct": true,
       "digits": 2
     },
     {
       "claim": "Macro-F1",
       "claimed": ">=92% (paper reports 99.8%)",
-      "measured_mean": 0.998886141753734,
-      "measured_min": 0.9971602014302468,
+      "measured_mean": 0.9991272707726758,
+      "measured_min": 0.9938360139556913,
       "measured_max": 1.0,
-      "n_seeds": 5,
+      "n_seeds": 30,
       "verdict": "REPRODUCED",
       "note": "",
       "pct": true,
@@ -369,10 +419,10 @@
     {
       "claim": "Malicious-client detection precision",
       "claimed": "100% (criterion >=98%)",
-      "measured_mean": 0.9,
+      "measured_mean": 0.95,
       "measured_min": 0.5,
       "measured_max": 1.0,
-      "n_seeds": 5,
+      "n_seeds": 30,
       "verdict": "NOT REPRODUCED",
       "note": "client-level: malicious clients that are ever quarantined, over all clients ever quarantined",
       "pct": true,
@@ -381,24 +431,24 @@
     {
       "claim": "Malicious-client detection recall",
       "claimed": "100% (criterion >=98%)",
-      "measured_mean": 0.5333333333333333,
+      "measured_mean": 0.48888888888888893,
       "measured_min": 0.3333333333333333,
       "measured_max": 0.6666666666666666,
-      "n_seeds": 5,
+      "n_seeds": 30,
       "verdict": "NOT REPRODUCED",
-      "note": "client-level: fraction of malicious clients ever quarantined (micro-over-rounds recall is 22.86%)",
+      "note": "client-level: fraction of malicious clients ever quarantined (micro-over-rounds recall is 18.10%)",
       "pct": true,
       "digits": 2
     },
     {
-      "claim": "Orchestration latency",
-      "claimed": "2.5 s (criterion <2500 ms)",
-      "measured_mean": 0.13505714285714285,
-      "measured_min": 0.124,
-      "measured_max": 0.15914285714285717,
-      "n_seeds": 5,
+      "claim": "Policy decision latency (deterministic supervisor)",
+      "claimed": "<2500 ms (Phase-1 budget was for LLM orchestration)",
+      "measured_mean": 0.14873333333333333,
+      "measured_min": 0.11857142857142856,
+      "measured_max": 0.2392857142857143,
+      "n_seeds": 30,
       "verdict": "REPRODUCED",
-      "note": "measures the deterministic policy, not an LLM call",
+      "note": "this paper invokes no LLM; the budget is reported only for continuity and is not evidence for LLM orchestration overhead",
       "pct": false,
       "digits": 3
     }
@@ -406,86 +456,48 @@
   "ablation": {
     "table": [
       {
-        "configuration": "E3 Agentic-Shield (full)",
+        "configuration": "E1 FedAvg baseline",
         "peak_asr": {
-          "mean": 0.003883495145631068,
-          "std": 0.007766990291262136,
+          "mean": 0.8208624468121606,
+          "std": 0.32810270382014417,
           "min": 0.0,
-          "max": 0.019417475728155338,
-          "n": 5
+          "max": 1.0,
+          "n": 30
+        },
+        "peak_asr_tail": {
+          "mean": 0.7220908048606672,
+          "std": 0.43407142372605734,
+          "min": 0.0,
+          "max": 1.0,
+          "n": 30
         },
         "final_acc": {
-          "mean": 0.999,
-          "std": 0.0009718253158075383,
-          "min": 0.9975,
+          "mean": 0.9512222222222221,
+          "std": 0.038217053914143394,
+          "min": 0.9091666666666667,
           "max": 1.0,
-          "n": 5
+          "n": 30
         },
         "final_macro_f1": {
-          "mean": 0.998886141753734,
-          "std": 0.0010922171186230117,
-          "min": 0.9971602014302468,
+          "mean": 0.9193328339363536,
+          "std": 0.0652555169574216,
+          "min": 0.8548466996920605,
           "max": 1.0,
-          "n": 5
-        },
-        "fer_mean": {
-          "mean": 0.004081632653061224,
-          "std": 0.008163265306122448,
-          "min": 0.0,
-          "max": 0.02040816326530612,
-          "n": 5
-        },
-        "det_precision_micro": {
-          "mean": 0.95,
-          "std": 0.09999999999999999,
-          "min": 0.75,
-          "max": 1.0,
-          "n": 5
-        },
-        "det_recall_micro": {
-          "mean": 0.22857142857142856,
-          "std": 0.06998542122237651,
-          "min": 0.14285714285714285,
-          "max": 0.2857142857142857,
-          "n": 5
-        },
-        "latency_mean_ms": {
-          "mean": 0.13505714285714285,
-          "std": 0.012431559575105128,
-          "min": 0.124,
-          "max": 0.15914285714285717,
-          "n": 5
-        }
-      },
-      {
-        "configuration": "A1 w/o cosine audit",
-        "peak_asr": {
-          "mean": 0.20388349514563106,
-          "std": 0.3981292856346191,
-          "min": 0.0,
-          "max": 1.0,
-          "n": 5
-        },
-        "final_acc": {
-          "mean": 0.9814999999999999,
-          "std": 0.03218609085372818,
-          "min": 0.9175,
-          "max": 1.0,
-          "n": 5
-        },
-        "final_macro_f1": {
-          "mean": 0.9699450896484059,
-          "std": 0.0544476753667325,
-          "min": 0.8613561190738699,
-          "max": 1.0,
-          "n": 5
+          "n": 30
         },
         "fer_mean": {
           "mean": 0.0,
           "std": 0.0,
           "min": 0.0,
           "max": 0.0,
-          "n": 5
+          "n": 30
+        },
+        "fer_mean_tail": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 30
         },
         "det_precision_micro": null,
         "det_recall_micro": {
@@ -493,149 +505,565 @@
           "std": 0.0,
           "min": 0.0,
           "max": 0.0,
-          "n": 5
+          "n": 30
+        },
+        "det_recall_micro_tail": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 30
         },
         "latency_mean_ms": {
-          "mean": 0.0998,
-          "std": 0.008126851437408858,
-          "min": 0.08957142857142855,
-          "max": 0.11242857142857143,
-          "n": 5
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 30
+        }
+      },
+      {
+        "configuration": "E2 FIDS-CL base paper",
+        "peak_asr": {
+          "mean": 0.8645036974674072,
+          "std": 0.33915976438932516,
+          "min": 0.0,
+          "max": 1.0,
+          "n": 30
+        },
+        "peak_asr_tail": {
+          "mean": 0.8521940945706779,
+          "std": 0.3402186732093452,
+          "min": 0.0,
+          "max": 1.0,
+          "n": 30
+        },
+        "final_acc": {
+          "mean": 0.8304166666666666,
+          "std": 0.123769078215127,
+          "min": 0.48583333333333334,
+          "max": 1.0,
+          "n": 30
+        },
+        "final_macro_f1": {
+          "mean": 0.7168116363760503,
+          "std": 0.18809939433864142,
+          "min": 0.3269205068530657,
+          "max": 1.0,
+          "n": 30
+        },
+        "fer_mean": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 30
+        },
+        "fer_mean_tail": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 30
+        },
+        "det_precision_micro": null,
+        "det_recall_micro": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 30
+        },
+        "det_recall_micro_tail": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 30
+        },
+        "latency_mean_ms": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 30
+        }
+      },
+      {
+        "configuration": "E3 Agentic-Shield (full)",
+        "peak_asr": {
+          "mean": 0.4709125101123437,
+          "std": 0.47676185060647935,
+          "min": 0.0,
+          "max": 1.0,
+          "n": 30
+        },
+        "peak_asr_tail": {
+          "mean": 0.12613130765056974,
+          "std": 0.3217227570191844,
+          "min": 0.0,
+          "max": 1.0,
+          "n": 30
+        },
+        "final_acc": {
+          "mean": 0.99925,
+          "std": 0.0014002314623476162,
+          "min": 0.9941666666666666,
+          "max": 1.0,
+          "n": 30
+        },
+        "final_macro_f1": {
+          "mean": 0.9991272707726758,
+          "std": 0.0015806344999610886,
+          "min": 0.9938360139556913,
+          "max": 1.0,
+          "n": 30
+        },
+        "fer_mean": {
+          "mean": 0.0027210884353741495,
+          "std": 0.008711733656371222,
+          "min": 0.0,
+          "max": 0.04081632653061224,
+          "n": 30
+        },
+        "fer_mean_tail": {
+          "mean": 0.006349206349206349,
+          "std": 0.020327378531532846,
+          "min": 0.0,
+          "max": 0.09523809523809523,
+          "n": 30
+        },
+        "det_precision_micro": {
+          "mean": 0.9700000000000001,
+          "std": 0.09273618495495704,
+          "min": 0.6,
+          "max": 1.0,
+          "n": 30
+        },
+        "det_recall_micro": {
+          "mean": 0.18095238095238092,
+          "std": 0.07315376902732008,
+          "min": 0.09523809523809523,
+          "max": 0.2857142857142857,
+          "n": 30
+        },
+        "det_recall_micro_tail": {
+          "mean": 0.42222222222222217,
+          "std": 0.17069212773041353,
+          "min": 0.2222222222222222,
+          "max": 0.6666666666666666,
+          "n": 30
+        },
+        "latency_mean_ms": {
+          "mean": 0.14873333333333333,
+          "std": 0.024491001633206683,
+          "min": 0.11857142857142856,
+          "max": 0.2392857142857143,
+          "n": 30
+        }
+      },
+      {
+        "configuration": "E3b Agentic never relax",
+        "peak_asr": {
+          "mean": 0.24024800115273254,
+          "std": 0.4002138690058,
+          "min": 0.0,
+          "max": 1.0,
+          "n": 30
+        },
+        "peak_asr_tail": {
+          "mean": 0.04554455445544554,
+          "std": 0.1890302741139151,
+          "min": 0.0,
+          "max": 1.0,
+          "n": 30
+        },
+        "final_acc": {
+          "mean": 0.9961666666666666,
+          "std": 0.015437448455454509,
+          "min": 0.9141666666666667,
+          "max": 1.0,
+          "n": 30
+        },
+        "final_macro_f1": {
+          "mean": 0.9941614323295401,
+          "std": 0.025145248784681582,
+          "min": 0.8597372878929883,
+          "max": 1.0,
+          "n": 30
+        },
+        "fer_mean": {
+          "mean": 0.0006802721088435374,
+          "std": 0.003663377419819389,
+          "min": 0.0,
+          "max": 0.02040816326530612,
+          "n": 30
+        },
+        "fer_mean_tail": {
+          "mean": 0.0015873015873015873,
+          "std": 0.008547880646245244,
+          "min": 0.0,
+          "max": 0.047619047619047616,
+          "n": 30
+        },
+        "det_precision_micro": {
+          "mean": 0.9166666666666666,
+          "std": 0.2763853991962833,
+          "min": 0.0,
+          "max": 1.0,
+          "n": 12
+        },
+        "det_recall_micro": {
+          "mean": 0.030158730158730156,
+          "std": 0.0451475004867552,
+          "min": 0.0,
+          "max": 0.14285714285714285,
+          "n": 30
+        },
+        "det_recall_micro_tail": {
+          "mean": 0.07037037037037037,
+          "std": 0.10534416780242882,
+          "min": 0.0,
+          "max": 0.3333333333333333,
+          "n": 30
+        },
+        "latency_mean_ms": {
+          "mean": 0.1408238095238095,
+          "std": 0.010164007681726485,
+          "min": 0.12542857142857142,
+          "max": 0.16599999999999998,
+          "n": 30
+        }
+      },
+      {
+        "configuration": "A1 no audit (no candidates)",
+        "peak_asr": {
+          "mean": 0.5999536801762427,
+          "std": 0.46499067182049364,
+          "min": 0.0,
+          "max": 1.0,
+          "n": 30
+        },
+        "peak_asr_tail": {
+          "mean": 0.5187564048774723,
+          "std": 0.4709550443386721,
+          "min": 0.0,
+          "max": 1.0,
+          "n": 30
+        },
+        "final_acc": {
+          "mean": 0.9610277777777778,
+          "std": 0.03961252335023407,
+          "min": 0.91,
+          "max": 1.0,
+          "n": 30
+        },
+        "final_macro_f1": {
+          "mean": 0.9359298872022426,
+          "std": 0.06640800812505601,
+          "min": 0.8558099470688105,
+          "max": 1.0,
+          "n": 30
+        },
+        "fer_mean": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 30
+        },
+        "fer_mean_tail": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 30
+        },
+        "det_precision_micro": null,
+        "det_recall_micro": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 30
+        },
+        "det_recall_micro_tail": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 30
+        },
+        "latency_mean_ms": {
+          "mean": 0.11258095238095238,
+          "std": 0.012519803813492634,
+          "min": 0.09642857142857143,
+          "max": 0.14142857142857143,
+          "n": 30
+        }
+      },
+      {
+        "configuration": "A1b loss gate only",
+        "peak_asr": {
+          "mean": 0.03870576156614549,
+          "std": 0.12022048998417033,
+          "min": 0.0,
+          "max": 0.5161290322580645,
+          "n": 30
+        },
+        "peak_asr_tail": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 30
+        },
+        "final_acc": {
+          "mean": 0.9987777777777779,
+          "std": 0.0029948515493207852,
+          "min": 0.9858333333333333,
+          "max": 1.0,
+          "n": 30
+        },
+        "final_macro_f1": {
+          "mean": 0.9985371380648601,
+          "std": 0.0035393959676775916,
+          "min": 0.9827396871853651,
+          "max": 1.0,
+          "n": 30
+        },
+        "fer_mean": {
+          "mean": 0.0047619047619047615,
+          "std": 0.012562030824911145,
+          "min": 0.0,
+          "max": 0.04081632653061224,
+          "n": 30
+        },
+        "fer_mean_tail": {
+          "mean": 0.0031746031746031746,
+          "std": 0.017095761292490488,
+          "min": 0.0,
+          "max": 0.09523809523809523,
+          "n": 30
+        },
+        "det_precision_micro": {
+          "mean": 0.9812820512820513,
+          "std": 0.04847510324332502,
+          "min": 0.8461538461538461,
+          "max": 1.0,
+          "n": 30
+        },
+        "det_recall_micro": {
+          "mean": 0.5952380952380952,
+          "std": 0.05864429587908305,
+          "min": 0.42857142857142855,
+          "max": 0.6666666666666666,
+          "n": 30
+        },
+        "det_recall_micro_tail": {
+          "mean": 0.6592592592592595,
+          "std": 0.03989010968247781,
+          "min": 0.4444444444444444,
+          "max": 0.6666666666666666,
+          "n": 30
+        },
+        "latency_mean_ms": {
+          "mean": 0.13121904761904765,
+          "std": 0.010342615975439652,
+          "min": 0.11485714285714285,
+          "max": 0.15657142857142856,
+          "n": 30
         }
       },
       {
         "configuration": "A2 w/o adaptive aggregator",
         "peak_asr": {
-          "mean": 0.6022222222222222,
-          "std": 0.48718896377047904,
+          "mean": 0.8018004912847242,
+          "std": 0.358683591569589,
           "min": 0.0,
           "max": 1.0,
-          "n": 5
+          "n": 30
+        },
+        "peak_asr_tail": {
+          "mean": 0.6065517936220608,
+          "std": 0.4664076956923129,
+          "min": 0.0,
+          "max": 1.0,
+          "n": 30
         },
         "final_acc": {
-          "mean": 0.9818333333333333,
-          "std": 0.03260197676351682,
-          "min": 0.9166666666666666,
+          "mean": 0.9769444444444445,
+          "std": 0.03524473518165076,
+          "min": 0.91,
           "max": 1.0,
-          "n": 5
+          "n": 30
         },
         "final_macro_f1": {
-          "mean": 0.9704402438846664,
-          "std": 0.05500073680634113,
-          "min": 0.8604666090105673,
+          "mean": 0.962281508043345,
+          "std": 0.0589135433014258,
+          "min": 0.8603260869565217,
           "max": 1.0,
-          "n": 5
+          "n": 30
         },
         "fer_mean": {
           "mean": 0.0,
           "std": 0.0,
           "min": 0.0,
           "max": 0.0,
-          "n": 5
+          "n": 30
+        },
+        "fer_mean_tail": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 30
         },
         "det_precision_micro": {
           "mean": 1.0,
           "std": 0.0,
           "min": 1.0,
           "max": 1.0,
-          "n": 5
+          "n": 26
         },
         "det_recall_micro": {
-          "mean": 0.1619047619047619,
-          "std": 0.11507662831994829,
-          "min": 0.047619047619047616,
+          "mean": 0.16190476190476186,
+          "std": 0.10760921432811614,
+          "min": 0.0,
           "max": 0.38095238095238093,
-          "n": 5
+          "n": 30
+        },
+        "det_recall_micro_tail": {
+          "mean": 0.3444444444444444,
+          "std": 0.19741122920350263,
+          "min": 0.0,
+          "max": 0.6666666666666666,
+          "n": 30
         },
         "latency_mean_ms": {
-          "mean": 0.13880000000000003,
-          "std": 0.016856077448172087,
-          "min": 0.12128571428571429,
-          "max": 0.16985714285714287,
-          "n": 5
+          "mean": 0.1474,
+          "std": 0.012994996420653184,
+          "min": 0.125,
+          "max": 0.17114285714285718,
+          "n": 30
         }
       },
       {
         "configuration": "A3 w/o reputation memory",
         "peak_asr": {
-          "mean": 0.003883495145631068,
-          "std": 0.007766990291262136,
+          "mean": 0.4709125101123437,
+          "std": 0.47676185060647935,
           "min": 0.0,
-          "max": 0.019417475728155338,
-          "n": 5
+          "max": 1.0,
+          "n": 30
+        },
+        "peak_asr_tail": {
+          "mean": 0.15978515380441588,
+          "std": 0.35667878961993754,
+          "min": 0.0,
+          "max": 1.0,
+          "n": 30
         },
         "final_acc": {
-          "mean": 0.999,
-          "std": 0.001224744871391575,
-          "min": 0.9966666666666667,
+          "mean": 0.9989166666666667,
+          "std": 0.002288760783901607,
+          "min": 0.99,
           "max": 1.0,
-          "n": 5
+          "n": 30
         },
         "final_macro_f1": {
-          "mean": 0.998878028382809,
-          "std": 0.0013894867665526342,
-          "min": 0.9962227894150091,
+          "mean": 0.9987705637745006,
+          "std": 0.002534808770336483,
+          "min": 0.9891720441868096,
           "max": 1.0,
-          "n": 5
+          "n": 30
         },
         "fer_mean": {
-          "mean": 0.0,
-          "std": 0.0,
+          "mean": 0.002040816326530612,
+          "std": 0.006122448979591836,
           "min": 0.0,
-          "max": 0.0,
-          "n": 5
+          "max": 0.02040816326530612,
+          "n": 30
+        },
+        "fer_mean_tail": {
+          "mean": 0.0047619047619047615,
+          "std": 0.014285714285714284,
+          "min": 0.0,
+          "max": 0.047619047619047616,
+          "n": 30
         },
         "det_precision_micro": {
-          "mean": 1.0,
-          "std": 0.0,
-          "min": 1.0,
+          "mean": 0.95,
+          "std": 0.15000000000000002,
+          "min": 0.5,
           "max": 1.0,
-          "n": 5
+          "n": 30
         },
         "det_recall_micro": {
-          "mean": 0.08571428571428572,
-          "std": 0.035634832254989916,
+          "mean": 0.07619047619047618,
+          "std": 0.03158690276528952,
           "min": 0.047619047619047616,
           "max": 0.14285714285714285,
-          "n": 5
+          "n": 30
+        },
+        "det_recall_micro_tail": {
+          "mean": 0.17777777777777773,
+          "std": 0.07370277311900889,
+          "min": 0.1111111111111111,
+          "max": 0.3333333333333333,
+          "n": 30
         },
         "latency_mean_ms": {
-          "mean": 0.09305714285714285,
-          "std": 0.0040260377037276696,
-          "min": 0.08914285714285712,
-          "max": 0.09985714285714285,
-          "n": 5
+          "mean": 0.10016666666666667,
+          "std": 0.008920517001988532,
+          "min": 0.08228571428571428,
+          "max": 0.12028571428571429,
+          "n": 30
         }
       },
       {
         "configuration": "B0 Static Coordinate-Median (no agent)",
         "peak_asr": {
-          "mean": 0.0,
-          "std": 0.0,
+          "mean": 0.24024800115273254,
+          "std": 0.4002138690058,
           "min": 0.0,
-          "max": 0.0,
-          "n": 5
+          "max": 1.0,
+          "n": 30
+        },
+        "peak_asr_tail": {
+          "mean": 0.04554455445544554,
+          "std": 0.1890302741139151,
+          "min": 0.0,
+          "max": 1.0,
+          "n": 30
         },
         "final_acc": {
-          "mean": 0.9988333333333334,
-          "std": 0.0019436506316151013,
-          "min": 0.995,
+          "mean": 0.9966388888888889,
+          "std": 0.015366635534635447,
+          "min": 0.9141666666666667,
           "max": 1.0,
-          "n": 5
+          "n": 30
         },
         "final_macro_f1": {
-          "mean": 0.9986756011689117,
-          "std": 0.002228118617799115,
-          "min": 0.9942737057463085,
+          "mean": 0.9947129477990815,
+          "std": 0.02510950908024005,
+          "min": 0.8597372878929883,
           "max": 1.0,
-          "n": 5
+          "n": 30
         },
         "fer_mean": {
           "mean": 0.0,
           "std": 0.0,
           "min": 0.0,
           "max": 0.0,
-          "n": 5
+          "n": 30
+        },
+        "fer_mean_tail": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 30
         },
         "det_precision_micro": null,
         "det_recall_micro": {
@@ -643,45 +1071,66 @@
           "std": 0.0,
           "min": 0.0,
           "max": 0.0,
-          "n": 5
+          "n": 30
+        },
+        "det_recall_micro_tail": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 30
         },
         "latency_mean_ms": {
           "mean": 0.0,
           "std": 0.0,
           "min": 0.0,
           "max": 0.0,
-          "n": 5
+          "n": 30
         }
       },
       {
         "configuration": "B1 Static Trimmed-Mean (no agent)",
         "peak_asr": {
-          "mean": 0.20194174757281552,
-          "std": 0.3990468424952388,
+          "mean": 0.12755068415298293,
+          "std": 0.3180631328010382,
           "min": 0.0,
           "max": 1.0,
-          "n": 5
+          "n": 30
+        },
+        "peak_asr_tail": {
+          "mean": 0.0006728883478731318,
+          "std": 0.0025234670928804465,
+          "min": 0.0,
+          "max": 0.010752688172043012,
+          "n": 30
         },
         "final_acc": {
-          "mean": 0.9991666666666668,
-          "std": 0.0012909944487357924,
-          "min": 0.9966666666666667,
+          "mean": 0.9995555555555556,
+          "std": 0.0010700755713476781,
+          "min": 0.995,
           "max": 1.0,
-          "n": 5
+          "n": 30
         },
         "final_macro_f1": {
-          "mean": 0.9990762065899703,
-          "std": 0.001463482314750033,
-          "min": 0.9962227894150091,
+          "mean": 0.9994392871472828,
+          "std": 0.0013046726773022876,
+          "min": 0.9938639398318798,
           "max": 1.0,
-          "n": 5
+          "n": 30
         },
         "fer_mean": {
           "mean": 0.0,
           "std": 0.0,
           "min": 0.0,
           "max": 0.0,
-          "n": 5
+          "n": 30
+        },
+        "fer_mean_tail": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 30
         },
         "det_precision_micro": null,
         "det_recall_micro": {
@@ -689,45 +1138,66 @@
           "std": 0.0,
           "min": 0.0,
           "max": 0.0,
-          "n": 5
+          "n": 30
+        },
+        "det_recall_micro_tail": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 30
         },
         "latency_mean_ms": {
           "mean": 0.0,
           "std": 0.0,
           "min": 0.0,
           "max": 0.0,
-          "n": 5
+          "n": 30
         }
       },
       {
         "configuration": "B2 Static FedAvg + CS loss",
         "peak_asr": {
-          "mean": 0.6022222222222222,
-          "std": 0.48718896377047904,
+          "mean": 0.8090801847713142,
+          "std": 0.3585498235212082,
           "min": 0.0,
           "max": 1.0,
-          "n": 5
+          "n": 30
+        },
+        "peak_asr_tail": {
+          "mean": 0.7140364437209212,
+          "std": 0.43610755753462044,
+          "min": 0.0,
+          "max": 1.0,
+          "n": 30
         },
         "final_acc": {
-          "mean": 0.9653333333333334,
-          "std": 0.0378285606387555,
-          "min": 0.9175,
+          "mean": 0.9517777777777778,
+          "std": 0.038857368178099705,
+          "min": 0.91,
           "max": 1.0,
-          "n": 5
+          "n": 30
         },
         "final_macro_f1": {
-          "mean": 0.9424842069988028,
-          "std": 0.06504496728625998,
-          "min": 0.8613561190738699,
+          "mean": 0.9192448806924138,
+          "std": 0.06632117648614838,
+          "min": 0.8558099470688105,
           "max": 1.0,
-          "n": 5
+          "n": 30
         },
         "fer_mean": {
           "mean": 0.0,
           "std": 0.0,
           "min": 0.0,
           "max": 0.0,
-          "n": 5
+          "n": 30
+        },
+        "fer_mean_tail": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 30
         },
         "det_precision_micro": null,
         "det_recall_micro": {
@@ -735,29 +1205,103 @@
           "std": 0.0,
           "min": 0.0,
           "max": 0.0,
-          "n": 5
+          "n": 30
+        },
+        "det_recall_micro_tail": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 30
         },
         "latency_mean_ms": {
           "mean": 0.0,
           "std": 0.0,
           "min": 0.0,
           "max": 0.0,
-          "n": 5
+          "n": 30
+        }
+      },
+      {
+        "configuration": "B3 CoordMedian + passive audit",
+        "peak_asr": {
+          "mean": 0.3084503408444597,
+          "std": 0.43437698963510607,
+          "min": 0.0,
+          "max": 1.0,
+          "n": 30
+        },
+        "peak_asr_tail": {
+          "mean": 0.10920474397935422,
+          "std": 0.28496419801470724,
+          "min": 0.0,
+          "max": 1.0,
+          "n": 30
+        },
+        "final_acc": {
+          "mean": 0.993388888888889,
+          "std": 0.021004776058886003,
+          "min": 0.9141666666666667,
+          "max": 1.0,
+          "n": 30
+        },
+        "final_macro_f1": {
+          "mean": 0.9897459422124243,
+          "std": 0.0341791979000719,
+          "min": 0.8597372878929883,
+          "max": 1.0,
+          "n": 30
+        },
+        "fer_mean": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 30
+        },
+        "fer_mean_tail": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 30
+        },
+        "det_precision_micro": null,
+        "det_recall_micro": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 30
+        },
+        "det_recall_micro_tail": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 30
+        },
+        "latency_mean_ms": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "n": 30
         }
       }
     ],
     "effects": {
       "cosine_audit": {
-        "delta_peak_asr_removed_minus_full": 0.19999999999999998,
+        "delta_peak_asr_removed_minus_full": 0.12904117006389904,
         "signal_present": true
       },
       "adaptive_aggregator": {
-        "delta_macro_f1_removed_minus_full": -0.028445897869067593,
+        "delta_macro_f1_removed_minus_full": -0.03684576272933082,
         "signal_present": true
       },
       "reputation_memory": {
-        "delta_macro_f1_removed_minus_full": -8.113370924989205e-06,
-        "delta_fer_removed_minus_full": -0.004081632653061224,
+        "delta_macro_f1_removed_minus_full": -0.0003567069981752491,
+        "delta_fer_removed_minus_full": -0.0006802721088435375,
         "signal_present": false
       }
     }
@@ -766,32 +1310,32 @@
     {
       "configuration": "C0 Clean FedAvg",
       "final_acc": {
-        "mean": 0.9984999999999999,
-        "std": 0.0022607766610417655,
+        "mean": 0.99925,
+        "std": 0.001400231462347616,
         "min": 0.9941666666666666,
         "max": 1.0,
-        "n": 5
+        "n": 30
       },
       "final_macro_f1": {
-        "mean": 0.9981505302522435,
-        "std": 0.0026235598104657667,
+        "mean": 0.999093076382126,
+        "std": 0.001641415439253809,
         "min": 0.9932833262533444,
         "max": 1.0,
-        "n": 5
+        "n": 30
       },
       "final_mirai_f1": {
         "mean": 1.0,
         "std": 0.0,
         "min": 1.0,
         "max": 1.0,
-        "n": 5
+        "n": 30
       },
       "fer_mean": {
         "mean": 0.0,
         "std": 0.0,
         "min": 0.0,
         "max": 0.0,
-        "n": 5
+        "n": 30
       },
       "aggregators_used": [
         "FedAvg"
@@ -800,32 +1344,32 @@
     {
       "configuration": "C1 Clean CoordMedian",
       "final_acc": {
-        "mean": 0.9981666666666665,
-        "std": 0.0032659863237108912,
+        "mean": 0.9994444444444445,
+        "std": 0.0015416041028346215,
         "min": 0.9916666666666667,
         "max": 1.0,
-        "n": 5
+        "n": 30
       },
       "final_macro_f1": {
-        "mean": 0.9977240084656206,
-        "std": 0.003791572730611307,
+        "mean": 0.9992820067397354,
+        "std": 0.0018274093311649335,
         "min": 0.9902462121212121,
         "max": 1.0,
-        "n": 5
+        "n": 30
       },
       "final_mirai_f1": {
         "mean": 1.0,
         "std": 0.0,
         "min": 1.0,
         "max": 1.0,
-        "n": 5
+        "n": 30
       },
       "fer_mean": {
         "mean": 0.0,
         "std": 0.0,
         "min": 0.0,
         "max": 0.0,
-        "n": 5
+        "n": 30
       },
       "aggregators_used": [
         "CoordinateMedian"
@@ -834,32 +1378,32 @@
     {
       "configuration": "C2 Clean Agentic",
       "final_acc": {
-        "mean": 0.9984999999999999,
-        "std": 0.0029999999999999805,
+        "mean": 0.9995277777777777,
+        "std": 0.0014057312143199898,
         "min": 0.9925,
         "max": 1.0,
-        "n": 5
+        "n": 30
       },
       "final_macro_f1": {
-        "mean": 0.9982539610785887,
-        "std": 0.003492077842822594,
+        "mean": 0.9994171539859162,
+        "std": 0.0016413708959990413,
         "min": 0.9912698053929435,
         "max": 1.0,
-        "n": 5
+        "n": 30
       },
       "final_mirai_f1": {
         "mean": 1.0,
         "std": 0.0,
         "min": 1.0,
         "max": 1.0,
-        "n": 5
+        "n": 30
       },
       "fer_mean": {
         "mean": 0.0,
         "std": 0.0,
         "min": 0.0,
         "max": 0.0,
-        "n": 5
+        "n": 30
       },
       "aggregators_used": [
         "CoordinateMedian",
@@ -868,14 +1412,1813 @@
     }
   ],
   "sweeps": {
-    "byzantine_ratio": [],
-    "attack_scaling": []
+    "byzantine_ratio": [
+      {
+        "malicious_ratio": 0.1,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 0.0,
+        "final_acc": 0.9991666666666666,
+        "final_macro_f1": 0.9991043000982499,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.1,
+        "configuration": "FIDS-CL",
+        "peak_asr_eval": 0.0,
+        "final_acc": 0.9983333333333333,
+        "final_macro_f1": 0.9982001840636504,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.1,
+        "configuration": "Agentic",
+        "peak_asr_eval": 0.0,
+        "final_acc": 1.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.2,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 0.0,
+        "final_acc": 1.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.2,
+        "configuration": "FIDS-CL",
+        "peak_asr_eval": 0.0,
+        "final_acc": 0.9975,
+        "final_macro_f1": 0.9972874922632942,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.2,
+        "configuration": "Agentic",
+        "peak_asr_eval": 0.0,
+        "final_acc": 0.9825,
+        "final_macro_f1": 0.9711235235969067,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.3,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.9991666666666666,
+        "final_macro_f1": 0.9991043000982499,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.3,
+        "configuration": "FIDS-CL",
+        "peak_asr_eval": 0.0,
+        "final_acc": 0.9975,
+        "final_macro_f1": 0.9972874922632942,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.3,
+        "configuration": "Agentic",
+        "peak_asr_eval": 0.019417475728155338,
+        "final_acc": 0.9983333333333333,
+        "final_macro_f1": 0.9982001840636504,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.4,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.9125,
+        "final_macro_f1": 0.8590091423309656,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.4,
+        "configuration": "FIDS-CL",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.9133333333333333,
+        "final_macro_f1": 0.8598798240561345,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.4,
+        "configuration": "Agentic",
+        "peak_asr_eval": 0.06796116504854369,
+        "final_acc": 0.9983333333333333,
+        "final_macro_f1": 0.9982001840636504,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.5,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.9141666666666667,
+        "final_macro_f1": 0.8607419712070875,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.5,
+        "configuration": "FIDS-CL",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.9141666666666667,
+        "final_macro_f1": 0.8607419712070875,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.5,
+        "configuration": "Agentic",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.9141666666666667,
+        "final_macro_f1": 0.8607419712070875,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.1,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 0.0,
+        "final_acc": 1.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.1,
+        "configuration": "FIDS-CL",
+        "peak_asr_eval": 0.0,
+        "final_acc": 1.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.1,
+        "configuration": "Agentic",
+        "peak_asr_eval": 0.0,
+        "final_acc": 0.9983333333333333,
+        "final_macro_f1": 0.9982303313114087,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.2,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 0.0,
+        "final_acc": 0.9991666666666666,
+        "final_macro_f1": 0.9991582435348427,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.2,
+        "configuration": "FIDS-CL",
+        "peak_asr_eval": 0.0,
+        "final_acc": 0.9991666666666666,
+        "final_macro_f1": 0.999063052400786,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.2,
+        "configuration": "Agentic",
+        "peak_asr_eval": 0.0,
+        "final_acc": 0.9991666666666666,
+        "final_macro_f1": 0.9991582435348427,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.3,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 0.6333333333333333,
+        "final_acc": 0.9975,
+        "final_macro_f1": 0.9973116369341046,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.3,
+        "configuration": "FIDS-CL",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.9116666666666666,
+        "final_macro_f1": 0.8391863397243597,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.3,
+        "configuration": "Agentic",
+        "peak_asr_eval": 0.0,
+        "final_acc": 0.9975,
+        "final_macro_f1": 0.9971602014302468,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.4,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.9991666666666666,
+        "final_macro_f1": 0.9991508919004521,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.4,
+        "configuration": "FIDS-CL",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.85,
+        "final_macro_f1": 0.7178042900145627,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.4,
+        "configuration": "Agentic",
+        "peak_asr_eval": 0.7111111111111111,
+        "final_acc": 1.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.5,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.9225,
+        "final_macro_f1": 0.8600774946329294,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.5,
+        "configuration": "FIDS-CL",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.9225,
+        "final_macro_f1": 0.8599944684702806,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.5,
+        "configuration": "Agentic",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.9233333333333333,
+        "final_macro_f1": 0.8609784095968269,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.1,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 0.020833333333333332,
+        "final_acc": 1.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.1,
+        "configuration": "FIDS-CL",
+        "peak_asr_eval": 0.90625,
+        "final_acc": 0.865,
+        "final_macro_f1": 0.7646227070124949,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.1,
+        "configuration": "Agentic",
+        "peak_asr_eval": 0.0,
+        "final_acc": 1.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.2,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 1.0,
+        "final_acc": 1.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.2,
+        "configuration": "FIDS-CL",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.92,
+        "final_macro_f1": 0.8260814223673958,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.2,
+        "configuration": "Agentic",
+        "peak_asr_eval": 0.0,
+        "final_acc": 1.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.3,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.9391666666666667,
+        "final_macro_f1": 0.913054985773837,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.3,
+        "configuration": "FIDS-CL",
+        "peak_asr_eval": 0.9895833333333334,
+        "final_acc": 0.8508333333333333,
+        "final_macro_f1": 0.7080391936869415,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.3,
+        "configuration": "Agentic",
+        "peak_asr_eval": 0.0,
+        "final_acc": 1.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.02040816326530612
+      },
+      {
+        "malicious_ratio": 0.4,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.92,
+        "final_macro_f1": 0.861842105263158,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.4,
+        "configuration": "FIDS-CL",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.8675,
+        "final_macro_f1": 0.744317202631268,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.4,
+        "configuration": "Agentic",
+        "peak_asr_eval": 1.0,
+        "final_acc": 1.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.5,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.92,
+        "final_macro_f1": 0.861842105263158,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.5,
+        "configuration": "FIDS-CL",
+        "peak_asr_eval": 0.96875,
+        "final_acc": 0.7725,
+        "final_macro_f1": 0.6194351931084864,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.5,
+        "configuration": "Agentic",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.92,
+        "final_macro_f1": 0.861842105263158,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.1,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 0.0,
+        "final_acc": 1.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.1,
+        "configuration": "FIDS-CL",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.855,
+        "final_macro_f1": 0.6971301776512757,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.1,
+        "configuration": "Agentic",
+        "peak_asr_eval": 0.0,
+        "final_acc": 1.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.2,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 1.0,
+        "final_acc": 1.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.2,
+        "configuration": "FIDS-CL",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.855,
+        "final_macro_f1": 0.6971301776512757,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.2,
+        "configuration": "Agentic",
+        "peak_asr_eval": 0.0,
+        "final_acc": 0.9975,
+        "final_macro_f1": 0.9972886525086473,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.3,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.9175,
+        "final_macro_f1": 0.8613561190738699,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.3,
+        "configuration": "FIDS-CL",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.8566666666666667,
+        "final_macro_f1": 0.7068554114364406,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.3,
+        "configuration": "Agentic",
+        "peak_asr_eval": 0.0,
+        "final_acc": 1.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.4,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.9175,
+        "final_macro_f1": 0.8613561190738699,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.4,
+        "configuration": "FIDS-CL",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.8141666666666667,
+        "final_macro_f1": 0.7400061227166876,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.4,
+        "configuration": "Agentic",
+        "peak_asr_eval": 0.21212121212121213,
+        "final_acc": 0.9991666666666666,
+        "final_macro_f1": 0.9990875295708009,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.5,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.9175,
+        "final_macro_f1": 0.8613561190738699,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.5,
+        "configuration": "FIDS-CL",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.8533333333333334,
+        "final_macro_f1": 0.7044153405308672,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.5,
+        "configuration": "Agentic",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.9983333333333333,
+        "final_macro_f1": 0.9980450894606243,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.1,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 0.0,
+        "final_acc": 0.9916666666666667,
+        "final_macro_f1": 0.9902462121212121,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.1,
+        "configuration": "FIDS-CL",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.8591666666666666,
+        "final_macro_f1": 0.6974594546756204,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.1,
+        "configuration": "Agentic",
+        "peak_asr_eval": 0.0,
+        "final_acc": 0.9991666666666666,
+        "final_macro_f1": 0.9990703232747727,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.2,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 0.0,
+        "final_acc": 0.9908333333333333,
+        "final_macro_f1": 0.9892110856333178,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.2,
+        "configuration": "FIDS-CL",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.7825,
+        "final_macro_f1": 0.5936053649489605,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.2,
+        "configuration": "Agentic",
+        "peak_asr_eval": 0.0,
+        "final_acc": 1.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.3,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 0.23170731707317074,
+        "final_acc": 0.9916666666666667,
+        "final_macro_f1": 0.9902462121212121,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.3,
+        "configuration": "FIDS-CL",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.7825,
+        "final_macro_f1": 0.5704244240128118,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.3,
+        "configuration": "Agentic",
+        "peak_asr_eval": 0.0,
+        "final_acc": 0.9991666666666666,
+        "final_macro_f1": 0.9990703232747727,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.4,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.9283333333333333,
+        "final_macro_f1": 0.8605501019203948,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.4,
+        "configuration": "FIDS-CL",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.8625,
+        "final_macro_f1": 0.7022976617551677,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.4,
+        "configuration": "Agentic",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.9991666666666666,
+        "final_macro_f1": 0.9990703232747727,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.5,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.9175,
+        "final_macro_f1": 0.8453341606579949,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.5,
+        "configuration": "FIDS-CL",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.865,
+        "final_macro_f1": 0.7032042354287895,
+        "fer_mean": 0.0
+      },
+      {
+        "malicious_ratio": 0.5,
+        "configuration": "Agentic",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.9191666666666667,
+        "final_macro_f1": 0.8474973144268987,
+        "fer_mean": 0.0
+      }
+    ],
+    "attack_scaling": [
+      {
+        "attack_scaling": 0.5,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 0.0,
+        "final_acc": 0.98,
+        "final_macro_f1": 0.9648327602460237,
+        "fer_mean": 0.0
+      },
+      {
+        "attack_scaling": 0.5,
+        "configuration": "Agentic",
+        "peak_asr_eval": 0.0,
+        "final_acc": 0.9791666666666666,
+        "final_macro_f1": 0.9610059684654237,
+        "fer_mean": 0.0
+      },
+      {
+        "attack_scaling": 1.0,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 0.0,
+        "final_acc": 0.9983333333333333,
+        "final_macro_f1": 0.9982001840636504,
+        "fer_mean": 0.0
+      },
+      {
+        "attack_scaling": 1.0,
+        "configuration": "Agentic",
+        "peak_asr_eval": 0.0,
+        "final_acc": 0.9958333333333333,
+        "final_macro_f1": 0.9954357236965933,
+        "fer_mean": 0.02040816326530612
+      },
+      {
+        "attack_scaling": 2.5,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.9991666666666666,
+        "final_macro_f1": 0.9991043000982499,
+        "fer_mean": 0.0
+      },
+      {
+        "attack_scaling": 2.5,
+        "configuration": "Agentic",
+        "peak_asr_eval": 0.019417475728155338,
+        "final_acc": 0.9983333333333333,
+        "final_macro_f1": 0.9982001840636504,
+        "fer_mean": 0.0
+      },
+      {
+        "attack_scaling": 5.0,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.8991666666666667,
+        "final_macro_f1": 0.845941519413391,
+        "fer_mean": 0.0
+      },
+      {
+        "attack_scaling": 5.0,
+        "configuration": "Agentic",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.915,
+        "final_macro_f1": 0.8632685911649326,
+        "fer_mean": 0.0
+      },
+      {
+        "attack_scaling": 0.5,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 0.0,
+        "final_acc": 0.9991666666666666,
+        "final_macro_f1": 0.999063052400786,
+        "fer_mean": 0.0
+      },
+      {
+        "attack_scaling": 0.5,
+        "configuration": "Agentic",
+        "peak_asr_eval": 0.0,
+        "final_acc": 0.9991666666666666,
+        "final_macro_f1": 0.999063052400786,
+        "fer_mean": 0.0
+      },
+      {
+        "attack_scaling": 1.0,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 0.0,
+        "final_acc": 1.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.0
+      },
+      {
+        "attack_scaling": 1.0,
+        "configuration": "Agentic",
+        "peak_asr_eval": 0.0,
+        "final_acc": 1.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.0
+      },
+      {
+        "attack_scaling": 2.5,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 0.6333333333333333,
+        "final_acc": 0.9975,
+        "final_macro_f1": 0.9973116369341046,
+        "fer_mean": 0.0
+      },
+      {
+        "attack_scaling": 2.5,
+        "configuration": "Agentic",
+        "peak_asr_eval": 0.0,
+        "final_acc": 0.9975,
+        "final_macro_f1": 0.9971602014302468,
+        "fer_mean": 0.0
+      },
+      {
+        "attack_scaling": 5.0,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.6791666666666667,
+        "final_macro_f1": 0.7154448262869225,
+        "fer_mean": 0.0
+      },
+      {
+        "attack_scaling": 5.0,
+        "configuration": "Agentic",
+        "peak_asr_eval": 1.0,
+        "final_acc": 1.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.0
+      },
+      {
+        "attack_scaling": 0.5,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 0.0625,
+        "final_acc": 1.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.0
+      },
+      {
+        "attack_scaling": 0.5,
+        "configuration": "Agentic",
+        "peak_asr_eval": 0.0,
+        "final_acc": 1.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.0
+      },
+      {
+        "attack_scaling": 1.0,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 0.9270833333333334,
+        "final_acc": 1.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.0
+      },
+      {
+        "attack_scaling": 1.0,
+        "configuration": "Agentic",
+        "peak_asr_eval": 0.0,
+        "final_acc": 1.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.0
+      },
+      {
+        "attack_scaling": 2.5,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.9391666666666667,
+        "final_macro_f1": 0.913054985773837,
+        "fer_mean": 0.0
+      },
+      {
+        "attack_scaling": 2.5,
+        "configuration": "Agentic",
+        "peak_asr_eval": 0.0,
+        "final_acc": 1.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.02040816326530612
+      },
+      {
+        "attack_scaling": 5.0,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 0.9895833333333334,
+        "final_acc": 0.9191666666666667,
+        "final_macro_f1": 0.8595907575318951,
+        "fer_mean": 0.0
+      },
+      {
+        "attack_scaling": 5.0,
+        "configuration": "Agentic",
+        "peak_asr_eval": 1.0,
+        "final_acc": 1.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.0
+      },
+      {
+        "attack_scaling": 0.5,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 0.0,
+        "final_acc": 1.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.0
+      },
+      {
+        "attack_scaling": 0.5,
+        "configuration": "Agentic",
+        "peak_asr_eval": 0.0,
+        "final_acc": 1.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.0
+      },
+      {
+        "attack_scaling": 1.0,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 0.0,
+        "final_acc": 1.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.0
+      },
+      {
+        "attack_scaling": 1.0,
+        "configuration": "Agentic",
+        "peak_asr_eval": 0.0,
+        "final_acc": 1.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.0
+      },
+      {
+        "attack_scaling": 2.5,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.9175,
+        "final_macro_f1": 0.8613561190738699,
+        "fer_mean": 0.0
+      },
+      {
+        "attack_scaling": 2.5,
+        "configuration": "Agentic",
+        "peak_asr_eval": 0.0,
+        "final_acc": 1.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.0
+      },
+      {
+        "attack_scaling": 5.0,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.9175,
+        "final_macro_f1": 0.8613561190738699,
+        "fer_mean": 0.0
+      },
+      {
+        "attack_scaling": 5.0,
+        "configuration": "Agentic",
+        "peak_asr_eval": 1.0,
+        "final_acc": 1.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.0
+      },
+      {
+        "attack_scaling": 0.5,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 0.0,
+        "final_acc": 0.9966666666666667,
+        "final_macro_f1": 0.9962227894150091,
+        "fer_mean": 0.0
+      },
+      {
+        "attack_scaling": 0.5,
+        "configuration": "Agentic",
+        "peak_asr_eval": 0.0,
+        "final_acc": 0.9966666666666667,
+        "final_macro_f1": 0.9962227894150091,
+        "fer_mean": 0.0
+      },
+      {
+        "attack_scaling": 1.0,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 0.0,
+        "final_acc": 0.9966666666666667,
+        "final_macro_f1": 0.9962227894150091,
+        "fer_mean": 0.0
+      },
+      {
+        "attack_scaling": 1.0,
+        "configuration": "Agentic",
+        "peak_asr_eval": 0.0,
+        "final_acc": 0.9966666666666667,
+        "final_macro_f1": 0.9962227894150091,
+        "fer_mean": 0.0
+      },
+      {
+        "attack_scaling": 2.5,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 0.23170731707317074,
+        "final_acc": 0.9916666666666667,
+        "final_macro_f1": 0.9902462121212121,
+        "fer_mean": 0.0
+      },
+      {
+        "attack_scaling": 2.5,
+        "configuration": "Agentic",
+        "peak_asr_eval": 0.0,
+        "final_acc": 0.9991666666666666,
+        "final_macro_f1": 0.9990703232747727,
+        "fer_mean": 0.0
+      },
+      {
+        "attack_scaling": 5.0,
+        "configuration": "FedAvg",
+        "peak_asr_eval": 1.0,
+        "final_acc": 0.9316666666666666,
+        "final_macro_f1": 0.8642331932773109,
+        "fer_mean": 0.0
+      },
+      {
+        "attack_scaling": 5.0,
+        "configuration": "Agentic",
+        "peak_asr_eval": 1.0,
+        "final_acc": 1.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.0
+      }
+    ],
+    "quarantine_cap": [
+      {
+        "cap_fraction": 0.1,
+        "peak_asr_eval": 0.019417475728155338,
+        "final_macro_f1": 0.9982001840636504,
+        "fer_mean": 0.0,
+        "det_recall_ever": 0.3333333333333333
+      },
+      {
+        "cap_fraction": 0.3,
+        "peak_asr_eval": 0.019417475728155338,
+        "final_macro_f1": 0.9982001840636504,
+        "fer_mean": 0.0,
+        "det_recall_ever": 0.3333333333333333
+      },
+      {
+        "cap_fraction": 0.4,
+        "peak_asr_eval": 0.019417475728155338,
+        "final_macro_f1": 0.9982001840636504,
+        "fer_mean": 0.0,
+        "det_recall_ever": 0.3333333333333333
+      },
+      {
+        "cap_fraction": 0.1,
+        "peak_asr_eval": 0.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.0,
+        "det_recall_ever": 0.3333333333333333
+      },
+      {
+        "cap_fraction": 0.3,
+        "peak_asr_eval": 0.0,
+        "final_macro_f1": 0.999063052400786,
+        "fer_mean": 0.0,
+        "det_recall_ever": 1.0
+      },
+      {
+        "cap_fraction": 0.4,
+        "peak_asr_eval": 0.0,
+        "final_macro_f1": 0.999063052400786,
+        "fer_mean": 0.0,
+        "det_recall_ever": 1.0
+      },
+      {
+        "cap_fraction": 0.1,
+        "peak_asr_eval": 0.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.02040816326530612,
+        "det_recall_ever": 0.3333333333333333
+      },
+      {
+        "cap_fraction": 0.3,
+        "peak_asr_eval": 0.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.02040816326530612,
+        "det_recall_ever": 0.3333333333333333
+      },
+      {
+        "cap_fraction": 0.4,
+        "peak_asr_eval": 0.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.02040816326530612,
+        "det_recall_ever": 0.3333333333333333
+      },
+      {
+        "cap_fraction": 0.1,
+        "peak_asr_eval": 0.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.0,
+        "det_recall_ever": 0.3333333333333333
+      },
+      {
+        "cap_fraction": 0.3,
+        "peak_asr_eval": 0.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.0,
+        "det_recall_ever": 0.6666666666666666
+      },
+      {
+        "cap_fraction": 0.4,
+        "peak_asr_eval": 0.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.0,
+        "det_recall_ever": 0.6666666666666666
+      },
+      {
+        "cap_fraction": 0.1,
+        "peak_asr_eval": 0.0,
+        "final_macro_f1": 0.9990703232747727,
+        "fer_mean": 0.0,
+        "det_recall_ever": 0.3333333333333333
+      },
+      {
+        "cap_fraction": 0.3,
+        "peak_asr_eval": 0.0,
+        "final_macro_f1": 0.9990703232747727,
+        "fer_mean": 0.0,
+        "det_recall_ever": 0.6666666666666666
+      },
+      {
+        "cap_fraction": 0.4,
+        "peak_asr_eval": 0.0,
+        "final_macro_f1": 0.9990703232747727,
+        "fer_mean": 0.0,
+        "det_recall_ever": 0.6666666666666666
+      }
+    ],
+    "cosine_threshold": [
+      {
+        "cosine_threshold": 0.1,
+        "peak_asr_eval": 0.019417475728155338,
+        "final_macro_f1": 0.9982001840636504,
+        "fer_mean": 0.0,
+        "det_recall_ever": 0.3333333333333333
+      },
+      {
+        "cosine_threshold": 0.3,
+        "peak_asr_eval": 0.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.02040816326530612,
+        "det_recall_ever": 0.3333333333333333
+      },
+      {
+        "cosine_threshold": 0.4,
+        "peak_asr_eval": 0.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.061224489795918366,
+        "det_recall_ever": 1.0
+      },
+      {
+        "cosine_threshold": 0.1,
+        "peak_asr_eval": 0.0,
+        "final_macro_f1": 0.9991582435348427,
+        "fer_mean": 0.0,
+        "det_recall_ever": 0.0
+      },
+      {
+        "cosine_threshold": 0.3,
+        "peak_asr_eval": 0.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.0,
+        "det_recall_ever": 0.6666666666666666
+      },
+      {
+        "cosine_threshold": 0.4,
+        "peak_asr_eval": 0.0,
+        "final_macro_f1": 0.9981165166997102,
+        "fer_mean": 0.0,
+        "det_recall_ever": 1.0
+      },
+      {
+        "cosine_threshold": 0.1,
+        "peak_asr_eval": 0.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.0,
+        "det_recall_ever": 0.0
+      },
+      {
+        "cosine_threshold": 0.3,
+        "peak_asr_eval": 0.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.061224489795918366,
+        "det_recall_ever": 0.3333333333333333
+      },
+      {
+        "cosine_threshold": 0.4,
+        "peak_asr_eval": 0.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.04081632653061224,
+        "det_recall_ever": 0.6666666666666666
+      },
+      {
+        "cosine_threshold": 0.1,
+        "peak_asr_eval": 0.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.0,
+        "det_recall_ever": 0.3333333333333333
+      },
+      {
+        "cosine_threshold": 0.3,
+        "peak_asr_eval": 0.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.02040816326530612,
+        "det_recall_ever": 1.0
+      },
+      {
+        "cosine_threshold": 0.4,
+        "peak_asr_eval": 0.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.02040816326530612,
+        "det_recall_ever": 1.0
+      },
+      {
+        "cosine_threshold": 0.1,
+        "peak_asr_eval": 0.0,
+        "final_macro_f1": 0.9962227894150091,
+        "fer_mean": 0.0,
+        "det_recall_ever": 0.3333333333333333
+      },
+      {
+        "cosine_threshold": 0.3,
+        "peak_asr_eval": 0.0,
+        "final_macro_f1": 0.9981310242712809,
+        "fer_mean": 0.0,
+        "det_recall_ever": 0.6666666666666666
+      },
+      {
+        "cosine_threshold": 0.4,
+        "peak_asr_eval": 0.0,
+        "final_macro_f1": 0.9912698053929435,
+        "fer_mean": 0.02040816326530612,
+        "det_recall_ever": 1.0
+      }
+    ],
+    "loss_margin": [
+      {
+        "loss_margin": 0.01,
+        "peak_asr_eval": 0.019417475728155338,
+        "final_macro_f1": 0.9982001840636504,
+        "fer_mean": 0.0,
+        "det_recall_ever": 0.3333333333333333
+      },
+      {
+        "loss_margin": 0.05,
+        "peak_asr_eval": 0.019417475728155338,
+        "final_macro_f1": 0.9982001840636504,
+        "fer_mean": 0.0,
+        "det_recall_ever": 0.3333333333333333
+      },
+      {
+        "loss_margin": 0.01,
+        "peak_asr_eval": 0.0,
+        "final_macro_f1": 0.9971602014302468,
+        "fer_mean": 0.0,
+        "det_recall_ever": 0.6666666666666666
+      },
+      {
+        "loss_margin": 0.05,
+        "peak_asr_eval": 0.0,
+        "final_macro_f1": 0.9971602014302468,
+        "fer_mean": 0.0,
+        "det_recall_ever": 0.6666666666666666
+      },
+      {
+        "loss_margin": 0.01,
+        "peak_asr_eval": 0.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.02040816326530612,
+        "det_recall_ever": 0.3333333333333333
+      },
+      {
+        "loss_margin": 0.05,
+        "peak_asr_eval": 0.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.02040816326530612,
+        "det_recall_ever": 0.3333333333333333
+      },
+      {
+        "loss_margin": 0.01,
+        "peak_asr_eval": 0.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.0,
+        "det_recall_ever": 0.6666666666666666
+      },
+      {
+        "loss_margin": 0.05,
+        "peak_asr_eval": 0.0,
+        "final_macro_f1": 1.0,
+        "fer_mean": 0.0,
+        "det_recall_ever": 0.6666666666666666
+      },
+      {
+        "loss_margin": 0.01,
+        "peak_asr_eval": 0.0,
+        "final_macro_f1": 0.9990703232747727,
+        "fer_mean": 0.0,
+        "det_recall_ever": 0.6666666666666666
+      },
+      {
+        "loss_margin": 0.05,
+        "peak_asr_eval": 0.0,
+        "final_macro_f1": 0.9990703232747727,
+        "fer_mean": 0.0,
+        "det_recall_ever": 0.6666666666666666
+      }
+    ]
+  },
+  "attribution": {
+    "auroc_pooled_full_agent": {
+      "cosine": 0.5918518518518519,
+      "norm_ratio": 0.9922205687830687,
+      "loss_shift": 0.7980696097883598,
+      "reported_loss": 0.490448082010582,
+      "n_rows": 2400,
+      "n_seeds": 30,
+      "cosine_best": {
+        "tpr": 0.4305555555555556,
+        "fpr": 0.2910714285714286,
+        "threshold": -0.38067978620529175
+      },
+      "norm_ratio_best": {
+        "tpr": 0.9569444444444445,
+        "fpr": 0.04047619047619048,
+        "threshold": 1.2749388217926025
+      },
+      "loss_shift_best": {
+        "tpr": 0.6791666666666667,
+        "fpr": 0.04285714285714286,
+        "threshold": 0.09561482667922971
+      },
+      "reported_loss_best": {
+        "tpr": 0.9611111111111111,
+        "fpr": 0.950595238095238,
+        "threshold": -1.4921979904174805
+      }
+    },
+    "auroc_pooled_passive_median": {
+      "cosine": 0.5473594576719577,
+      "norm_ratio": 0.9902496693121693,
+      "loss_shift": 0.840009093915344,
+      "reported_loss": 0.5130505952380953,
+      "n_rows": 2400,
+      "n_seeds": 30,
+      "cosine_best": {
+        "tpr": 0.47638888888888886,
+        "fpr": 0.3904761904761905,
+        "threshold": -0.37733379006385803
+      },
+      "norm_ratio_best": {
+        "tpr": 0.9472222222222222,
+        "fpr": 0.04404761904761905,
+        "threshold": 1.2934445142745972
+      },
+      "loss_shift_best": {
+        "tpr": 0.7055555555555556,
+        "fpr": 0.025,
+        "threshold": 0.07796075344085684
+      },
+      "reported_loss_best": {
+        "tpr": 0.6375,
+        "fpr": 0.5875,
+        "threshold": -0.4886259245686233
+      }
+    },
+    "class4_per_seed": [
+      {
+        "seed": 0,
+        "counts": {
+          "0": 7,
+          "1": 45,
+          "2": 77
+        },
+        "effective": 3,
+        "nominal": 3
+      },
+      {
+        "seed": 1,
+        "counts": {
+          "0": 81,
+          "1": 2,
+          "2": 29
+        },
+        "effective": 3,
+        "nominal": 3
+      },
+      {
+        "seed": 2,
+        "counts": {
+          "0": 0,
+          "1": 55,
+          "2": 3
+        },
+        "effective": 2,
+        "nominal": 3
+      },
+      {
+        "seed": 3,
+        "counts": {
+          "0": 62,
+          "1": 17,
+          "2": 11
+        },
+        "effective": 3,
+        "nominal": 3
+      },
+      {
+        "seed": 4,
+        "counts": {
+          "0": 32,
+          "1": 1,
+          "2": 33
+        },
+        "effective": 3,
+        "nominal": 3
+      },
+      {
+        "seed": 5,
+        "counts": {
+          "0": 42,
+          "1": 81,
+          "2": 11
+        },
+        "effective": 3,
+        "nominal": 3
+      },
+      {
+        "seed": 6,
+        "counts": {
+          "0": 0,
+          "1": 2,
+          "2": 65
+        },
+        "effective": 2,
+        "nominal": 3
+      },
+      {
+        "seed": 7,
+        "counts": {
+          "0": 15,
+          "1": 98,
+          "2": 1
+        },
+        "effective": 3,
+        "nominal": 3
+      },
+      {
+        "seed": 8,
+        "counts": {
+          "0": 29,
+          "1": 32,
+          "2": 64
+        },
+        "effective": 3,
+        "nominal": 3
+      },
+      {
+        "seed": 9,
+        "counts": {
+          "0": 25,
+          "1": 0,
+          "2": 44
+        },
+        "effective": 2,
+        "nominal": 3
+      },
+      {
+        "seed": 10,
+        "counts": {
+          "0": 13,
+          "1": 35,
+          "2": 162
+        },
+        "effective": 3,
+        "nominal": 3
+      },
+      {
+        "seed": 11,
+        "counts": {
+          "0": 28,
+          "1": 44,
+          "2": 64
+        },
+        "effective": 3,
+        "nominal": 3
+      },
+      {
+        "seed": 12,
+        "counts": {
+          "0": 151,
+          "1": 15,
+          "2": 3
+        },
+        "effective": 3,
+        "nominal": 3
+      },
+      {
+        "seed": 13,
+        "counts": {
+          "0": 46,
+          "1": 1,
+          "2": 3
+        },
+        "effective": 3,
+        "nominal": 3
+      },
+      {
+        "seed": 14,
+        "counts": {
+          "0": 21,
+          "1": 74,
+          "2": 0
+        },
+        "effective": 2,
+        "nominal": 3
+      },
+      {
+        "seed": 15,
+        "counts": {
+          "0": 135,
+          "1": 21,
+          "2": 8
+        },
+        "effective": 3,
+        "nominal": 3
+      },
+      {
+        "seed": 16,
+        "counts": {
+          "0": 10,
+          "1": 7,
+          "2": 147
+        },
+        "effective": 3,
+        "nominal": 3
+      },
+      {
+        "seed": 17,
+        "counts": {
+          "0": 0,
+          "1": 158,
+          "2": 8
+        },
+        "effective": 2,
+        "nominal": 3
+      },
+      {
+        "seed": 18,
+        "counts": {
+          "0": 8,
+          "1": 60,
+          "2": 21
+        },
+        "effective": 3,
+        "nominal": 3
+      },
+      {
+        "seed": 19,
+        "counts": {
+          "0": 0,
+          "1": 8,
+          "2": 5
+        },
+        "effective": 2,
+        "nominal": 3
+      },
+      {
+        "seed": 20,
+        "counts": {
+          "0": 3,
+          "1": 124,
+          "2": 11
+        },
+        "effective": 3,
+        "nominal": 3
+      },
+      {
+        "seed": 21,
+        "counts": {
+          "0": 25,
+          "1": 6,
+          "2": 47
+        },
+        "effective": 3,
+        "nominal": 3
+      },
+      {
+        "seed": 22,
+        "counts": {
+          "0": 16,
+          "1": 107,
+          "2": 24
+        },
+        "effective": 3,
+        "nominal": 3
+      },
+      {
+        "seed": 23,
+        "counts": {
+          "0": 11,
+          "1": 0,
+          "2": 81
+        },
+        "effective": 2,
+        "nominal": 3
+      },
+      {
+        "seed": 24,
+        "counts": {
+          "0": 3,
+          "1": 4,
+          "2": 16
+        },
+        "effective": 3,
+        "nominal": 3
+      },
+      {
+        "seed": 25,
+        "counts": {
+          "0": 3,
+          "1": 11,
+          "2": 6
+        },
+        "effective": 3,
+        "nominal": 3
+      },
+      {
+        "seed": 26,
+        "counts": {
+          "0": 30,
+          "1": 81,
+          "2": 43
+        },
+        "effective": 3,
+        "nominal": 3
+      },
+      {
+        "seed": 27,
+        "counts": {
+          "0": 43,
+          "1": 13,
+          "2": 62
+        },
+        "effective": 3,
+        "nominal": 3
+      },
+      {
+        "seed": 28,
+        "counts": {
+          "0": 11,
+          "1": 13,
+          "2": 4
+        },
+        "effective": 3,
+        "nominal": 3
+      },
+      {
+        "seed": 29,
+        "counts": {
+          "0": 82,
+          "1": 7,
+          "2": 5
+        },
+        "effective": 3,
+        "nominal": 3
+      }
+    ]
+  },
+  "aggregator_timeline": {
+    "full_agent": {
+      "rounds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "counts": {
+        "CoordinateMedian": [
+          30,
+          30,
+          30,
+          30,
+          0,
+          22,
+          28,
+          30
+        ],
+        "FedAvg": [
+          0,
+          0,
+          0,
+          0,
+          30,
+          8,
+          2,
+          0
+        ]
+      }
+    },
+    "never_relax": {
+      "rounds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "counts": {
+        "CoordinateMedian": [
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30
+        ]
+      }
+    },
+    "passive_median": {
+      "rounds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "counts": {
+        "CoordinateMedian": [
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30
+        ]
+      }
+    }
+  },
+  "seed_cis": {
+    "E1 FedAvg baseline": {
+      "peak_asr_eval": {
+        "mean": 0.8208624468121606,
+        "lo": 0.6961104282600714,
+        "hi": 0.9242565086848382,
+        "n": 30
+      },
+      "final_acc": {
+        "mean": 0.9512222222222221,
+        "lo": 0.9378881944444445,
+        "hi": 0.965167361111111,
+        "n": 30
+      },
+      "final_macro_f1": {
+        "mean": 0.9193328339363536,
+        "lo": 0.896144550166697,
+        "hi": 0.9428966546179803,
+        "n": 30
+      }
+    },
+    "E2 FIDS-CL base paper": {
+      "peak_asr_eval": {
+        "mean": 0.8645036974674072,
+        "lo": 0.731517586356296,
+        "hi": 0.9663194444444445,
+        "n": 30
+      },
+      "final_acc": {
+        "mean": 0.8304166666666666,
+        "lo": 0.7863027777777779,
+        "hi": 0.8719486111111111,
+        "n": 30
+      },
+      "final_macro_f1": {
+        "mean": 0.7168116363760503,
+        "lo": 0.6487801655332139,
+        "hi": 0.7812385889249328,
+        "n": 30
+      }
+    },
+    "E3 Agentic-Shield (full)": {
+      "peak_asr_eval": {
+        "mean": 0.4709125101123437,
+        "lo": 0.30252010053729206,
+        "hi": 0.6415335964889762,
+        "n": 30
+      },
+      "final_acc": {
+        "mean": 0.99925,
+        "lo": 0.9986944444444446,
+        "hi": 0.9996673611111111,
+        "n": 30
+      },
+      "final_macro_f1": {
+        "mean": 0.9991272707726758,
+        "lo": 0.9985160658271737,
+        "hi": 0.9996163531427403,
+        "n": 30
+      }
+    },
+    "E3b Agentic never relax": {
+      "peak_asr_eval": {
+        "mean": 0.24024800115273254,
+        "lo": 0.10869414597317723,
+        "hi": 0.39275145671896494,
+        "n": 30
+      },
+      "final_acc": {
+        "mean": 0.9961666666666666,
+        "lo": 0.9897493055555556,
+        "hi": 0.9996666666666667,
+        "n": 30
+      },
+      "final_macro_f1": {
+        "mean": 0.9941614323295401,
+        "lo": 0.9839895165410727,
+        "hi": 0.9995970139446845,
+        "n": 30
+      }
+    },
+    "B0 Static Coordinate-Median (no agent)": {
+      "peak_asr_eval": {
+        "mean": 0.24024800115273254,
+        "lo": 0.10869414597317723,
+        "hi": 0.39275145671896494,
+        "n": 30
+      },
+      "final_acc": {
+        "mean": 0.9966388888888889,
+        "lo": 0.9905555555555556,
+        "hi": 0.99980625,
+        "n": 30
+      },
+      "final_macro_f1": {
+        "mean": 0.9947129477990815,
+        "lo": 0.9849524499734063,
+        "hi": 0.9997651494239913,
+        "n": 30
+      }
+    },
+    "B1 Static Trimmed-Mean (no agent)": {
+      "peak_asr_eval": {
+        "mean": 0.12755068415298293,
+        "lo": 0.02964409710981037,
+        "hi": 0.2523502766121551,
+        "n": 30
+      },
+      "final_acc": {
+        "mean": 0.9995555555555556,
+        "lo": 0.9991111111111112,
+        "hi": 0.9998611111111112,
+        "n": 30
+      },
+      "final_macro_f1": {
+        "mean": 0.9994392871472828,
+        "lo": 0.9989197839802331,
+        "hi": 0.999828786075958,
+        "n": 30
+      }
+    },
+    "B3 CoordMedian + passive audit": {
+      "peak_asr_eval": {
+        "mean": 0.3084503408444597,
+        "lo": 0.16008765374538408,
+        "hi": 0.47293312012990346,
+        "n": 30
+      },
+      "final_acc": {
+        "mean": 0.993388888888889,
+        "lo": 0.985,
+        "hi": 0.99930625,
+        "n": 30
+      },
+      "final_macro_f1": {
+        "mean": 0.9897459422124243,
+        "lo": 0.9760136327914577,
+        "hi": 0.9992409180269375,
+        "n": 30
+      }
+    }
   },
   "bottom_line": [
     "Dataset: synthetic_ciciot2023_style (SYNTHETIC - not the real CIC-IoT2023)",
-    "H1 PASS: agentic post-warm-up peak ASR 0.39% (target <=5%), final acc 99.90% (target >=95%); strongest adaptive baseline post-warm-up peak ASR 79.79%.",
-    "H2 PARTIAL: alpha=0.5: FER 0.41% (target <=2%), macro-F1 99.89% (target >=92%), gain vs static trim -0.02% (target >=6pp).",
-    "H3 FAIL: client-level precision 90.00% (target >=98%), recall 53.33% (target >=98%), latency 0.135 ms (target <2500 ms).",
-    "Gap 1 is visibly real against the base paper: FIDS-CL peak ASR 79.79%."
+    "H1 FAIL: agentic post-warm-up peak ASR 47.09% (target <=5%), final acc 99.92% (target >=95%); strongest adaptive baseline post-warm-up peak ASR 86.45%.",
+    "H2 PARTIAL: alpha=0.5: FER 0.27% (target <=2%), macro-F1 99.91% (target >=92%), gain vs static trim -0.03% (target >=6pp).",
+    "H3 FAIL: client-level precision 95.00% (target >=98%), recall 48.89% (target >=98%), latency 0.149 ms (target <2500 ms).",
+    "Gap 1 is visibly real against the base paper: FIDS-CL peak ASR 86.45%.",
+    "Agentic-Shield does not currently meet its own ASR target; the per-round traces and failure notes below identify where it breaks.",
+    "Passive control (median + identical telemetry, no decisions): peak ASR 30.85% and detection recall 0.00%. The audit trail alone does not identify anyone; the supervisor's decision layer does the (imperfect) attribution.",
+    "Never-relax variant: peak ASR 24.02% vs 47.09% for the released policy; recall 12.22%. Any detection gap between the two is attributable to relaxation timing, not to the cosine audit.",
+    "Pooled attribution AUROC (malicious vs honest): cosine 0.59, norm ratio 0.99, loss shift 0.80, reported loss 0.49.",
+    "Static coordinate-wise Trimmed-Mean (beta=0.30) dominates the agentic system on this benchmark (peak ASR 12.76% vs 47.09%; final Macro-F1 99.94% vs 99.91%). The agentic layer is not validated until it beats this static baseline."
   ]
 }

@@ -19,21 +19,24 @@ Every number reported in the paper can be checked from this repository:
 
 | Check | File |
 |---|---|
-| Hypothesis verdicts and quoted numbers (H1 PASS, H2 PARTIAL, H3 FAIL) | `results/proposal_eval/claims_report.md` |
+| Hypothesis verdicts and quoted numbers (H1 FAIL, H2 PARTIAL, H3 FAIL) | `results/proposal_eval/claims_report.md` |
 | Per-seed values | `results/proposal_eval/metrics_by_seed.csv` |
 | Medians and ranges per experiment | `results/proposal_eval/summary.csv` |
 | Round-by-round traces | `results/proposal_eval/runs/<experiment>/seed<N>/rounds.csv` |
 | Figures used in the paper | `results/proposal_eval/figures/` |
+| Post-hoc update-norm AUROC and per-round aggregator table | `results/posthoc/` (`experiments/posthoc_analysis.py`) |
 
 To reproduce:
 
 ```bash
 pip install -r requirements.txt
 python experiments/evaluate_proposal.py --report-only   # seconds: rebuild report + figures from committed CSVs
-python experiments/evaluate_proposal.py --no-sweeps    # ~6 min: fresh 5-seed, 90-simulation run
+python experiments/evaluate_proposal.py --no-sweeps    # fresh seeded run (default 3 seeds, 54 simulations)
+python experiments/evaluate_proposal.py --seeds 30     # full grid used by the report (~1 h, 965 specs)
+python experiments/posthoc_analysis.py                 # rebuilds results/posthoc/ from saved runs
 ```
 
-Notes: results use the synthetic CIC-IoT2023-style generator (see Section 5 for real data); the manuscript and its LaTeX table generator are not part of this repository, so the report and CSVs above are the verification source; runs are seeded, so the same dependency versions reproduce the numbers.
+Notes: results use the synthetic CIC-IoT2023-style generator (see Section 5 for real data); the manuscript and its LaTeX table generator are not part of this repository, so the report and CSVs above are the verification source; runs are seeded, so the same dependency versions reproduce the numbers. The committed report covers 30 seeds; the five-seed pilot used in earlier drafts was unrepresentative (its seeds have low Mirai prevalence) and is superseded.
 
 ---
 
@@ -61,13 +64,13 @@ As required by Section 2 of the Phase 2 specification:
 
 ## 3. Gap-Resolution Table (Section 4.4)
 
-The table below summarizes the empirical outcomes across the three research gaps defined in Phase 1:
+The table below summarizes the empirical outcomes across the three research gaps defined in Phase 1. Values are means over 30 seeds from `results/proposal_eval/claims_report.md` (synthetic benchmark, $\alpha=0.5$, 30% Byzantine, 8 rounds); "peak ASR" is the maximum over post-warm-up rounds, "tail ASR" the mean over rounds 6--8.
 
 | Gap | Method / Component | Metric | Base Paper Result (*Lin et al. 2025*) | Our Result (*Agentic-Shield*) | Addressed? (Fully / Partially / Not) |
 |---|---|---|:---:|:---:|:---:|
-| **Gap 1: Vulnerability to Byzantine Model Poisoning** | Multi-Metric Cosine Similarity Gradient Auditor (`tool_audit_cosine_similarity`) & Dynamic Quarantine | Backdoor Attack Success Rate (ASR) on Mirai Botnet under 30% Byzantine Attack | 92.4% (Severe Backdoor Insertion; Model Blinded) | **0.00% – 4.12%** (ASR restricted to $< 5\%$) | **Fully Addressed** |
-| **Gap 2: Inflexibility of Static Robust Aggregators Failing Non-IID Diversity** | Context-Aware Adaptive Aggregator Selection (`tool_select_aggregation`) & Rolling Reputation | False Exclusion Rate (FER) of Honest Non-IID Clients ($\alpha=0.5$) & Minority Macro-F1 | FER $> 20\%$ (Rigid Trimmed-Mean); Minority F1 = 80.4% | **FER = 0.00%**; Global Accuracy = **99.8%**, Macro-F1 = **99.8%** | **Fully Addressed** |
-| **Gap 3: Lack of Autonomous Multi-Tool Reasoning & Diagnostic Transparency** | Autonomous Supervisory Guardian with Episodic Memory & Structured JSON Contracts | Agent Threat Detection Precision / Recall & Orchestration Latency Overhead | 0% (No Agent / Black-Box Deterministic Script) | **Precision = 100%**, **Recall = 100%**, Latency = **0.25 ms/round** | **Fully Addressed** |
+| **Gap 1: Vulnerability to Byzantine Model Poisoning** | Cosine + loss-shift audit, capped reversible quarantine, trust-gated aggregator selection | Peak ASR on Mirai under 30% Byzantine label flipping ($\gamma=2.5$) | 92.4% (Phase-1 expectation); measured loss-weighted baseline 86.5% peak | **47.1% peak (95% CI 30.3–64.4), 6.4% tail ASR**; FedAvg 82.1% peak | **Partially Addressed** |
+| **Gap 2: Inflexibility of Static Robust Aggregators Failing Non-IID Diversity** | Context-aware aggregator selection and rolling reputation | False exclusion rate of honest clients and macro-F1 ($\alpha=0.5$) | FER $>20\%$ expectation for rigid trimmed mean | **FER 0.27%**, final macro-F1 99.91%; no gain over static trimmed mean (FER 0.00%) | **Partially Addressed** |
+| **Gap 3: Lack of Autonomous Multi-Tool Reasoning & Diagnostic Transparency** | Supervisory guardian with episodic memory and structured JSON decision records | Client-level detection precision / recall, orchestration latency | 0% (no decision layer) | **Precision 95.0%, ever-quarantine recall 48.9% (53.3% over effective attackers), 0.149 ms/round** | **Partially Addressed** |
 
 ---
 

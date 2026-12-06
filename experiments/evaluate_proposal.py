@@ -68,6 +68,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import glob
 import json
 import math
 import os
@@ -118,14 +119,28 @@ SUMMARY_METRICS = [
     "final_mirai_f1",
     "fer_mean",
     "fer_max",
+    "fer_mean_tail",
+    "fer_max_tail",
+    "mean_asr_tail",
+    "peak_asr_tail",
+    "min_acc_tail",
     "honest_ever_quarantined",
     "over_quarantine_rounds",
     "det_precision_micro",
     "det_recall_micro",
+    "det_precision_micro_tail",
+    "det_recall_micro_tail",
+    "det_recall_effective_micro",
+    "det_recall_effective_micro_tail",
+    "det_recall_effective_ever",
+    "n_effective_malicious",
     "det_precision_ever",
     "det_recall_ever",
+    "det_precision_final",
+    "det_recall_final",
     "latency_mean_ms",
     "latency_p95_ms",
+    "latency_max_ms",
     "max_quarantined",
     "mean_active",
 ]
@@ -134,6 +149,38 @@ SUMMARY_METRICS = [
 # --------------------------------------------------------------------------- #
 # Utilities
 # --------------------------------------------------------------------------- #
+def auroc(scores, labels) -> float:
+    """Rank-based AUROC (Mann-Whitney), tie-aware. Higher score = more suspicious."""
+    pos = [s for s, y in zip(scores, labels) if y == 1]
+    neg = [s for s, y in zip(scores, labels) if y == 0]
+    if not pos or not neg:
+        return float("nan")
+    wins = 0.0
+    for p in pos:
+        for n in neg:
+            if p > n:
+                wins += 1.0
+            elif p == n:
+                wins += 0.5
+    return wins / (len(pos) * len(neg))
+
+
+def bootstrap_ci(values, n_boot: int = 2000, seed: int = 12345):
+    """Percentile bootstrap CI for the mean of a small seed sample."""
+    vals = [float(v) for v in values if v is not None and not (isinstance(v, float) and math.isnan(v))]
+    if not vals:
+        return None
+    rng = np.random.RandomState(seed)
+    arr = np.asarray(vals, dtype=float)
+    means = arr[rng.randint(0, len(arr), size=(n_boot, len(arr)))].mean(axis=1)
+    return {
+        "mean": float(arr.mean()),
+        "lo": float(np.percentile(means, 2.5)),
+        "hi": float(np.percentile(means, 97.5)),
+        "n": int(len(arr)),
+    }
+
+
 def seed_everything(seed: int) -> None:
     random.seed(seed)
     np.random.seed(seed)
@@ -212,7 +259,12 @@ class RunSpec:
     gap3: bool = True
     rep_memory: bool = True
     fallback: str = "FedAvg"
-    beta: float = 0.20
+    beta: float = 0.30
+    trust_rounds: int = 5
+    cosine_threshold: float = 0.20
+    loss_margin: float = 0.0
+    max_quarantine_fraction: float = 0.20
+    loss_only_audit: bool = False
 
     def key(self):
         return (
@@ -229,6 +281,11 @@ class RunSpec:
             self.rep_memory,
             self.fallback,
             self.beta,
+            self.trust_rounds,
+            self.cosine_threshold,
+            self.loss_margin,
+            self.max_quarantine_fraction,
+            self.loss_only_audit,
         )
 
 
@@ -254,6 +311,11 @@ def build_config(spec: RunSpec, run_dir: str):
     cfg.ablation.gap3_reputation_memory_enabled = bool(spec.rep_memory)
     cfg.ablation.default_aggregation_fallback = spec.fallback
     cfg.agent.trimmed_mean_beta = float(spec.beta)
+    cfg.agent.trust_rounds = int(spec.trust_rounds)
+    cfg.agent.cosine_threshold = float(spec.cosine_threshold)
+    cfg.agent.loss_shift_margin = float(spec.loss_margin)
+    cfg.agent.max_quarantine_fraction = float(spec.max_quarantine_fraction)
+    cfg.agent.loss_only_audit = bool(spec.loss_only_audit)
     cfg.base_dir = run_dir  # keeps agent trajectories with this run
     return cfg
 
@@ -275,6 +337,16 @@ def run_one(spec: RunSpec, ctx: EvalContext):
     bench = build_benchmark(
         cfg.dataset, dataset=ctx.dataset_mode, data_dir=ctx.data_dir, verbose=False
     )
+
+    # Class-4 (Mirai) support per client. A label-flipping attacker that never
+    # receives a class-4 sample poisons nothing; recall is reported both against
+    # nominal attackers and against effective (class-4-owning) attackers.
+    class4_counts = {}
+    sample_counts = {}
+    for cid in range(N_CLIENTS):
+        labels = bench.y_train[bench.client_partitions[cid]]
+        class4_counts[cid] = int((labels == 4).sum())
+        sample_counts[cid] = int(len(labels))
 
     clients = {}
     for cid in range(N_CLIENTS):
@@ -300,7 +372,9 @@ def run_one(spec: RunSpec, ctx: EvalContext):
 
     malicious = set(spec.malicious)
     honest = set(range(N_CLIENTS)) - malicious
+    effective_malicious = {cid for cid in malicious if class4_counts[cid] > 0}
     rows = []
+    signal_rows = []
 
     for round_num in range(1, spec.rounds + 1):
         res = server.run_round(round_num, clients, enforce_mode=spec.mode)
@@ -308,6 +382,8 @@ def run_one(spec: RunSpec, ctx: EvalContext):
         tp = len(quarantined & malicious)
         fp = len(quarantined - malicious)
         fn = len(malicious - quarantined)
+        tp_eff = len(quarantined & effective_malicious)
+        fn_eff = len(effective_malicious - quarantined)
         fer = (len(quarantined & honest) / len(honest)) if honest else 0.0
         precision = (tp / (tp + fp)) if (tp + fp) > 0 else float("nan")
         recall = (tp / (tp + fn)) if (tp + fn) > 0 else float("nan")
@@ -331,16 +407,56 @@ def run_one(spec: RunSpec, ctx: EvalContext):
                 "tp": tp,
                 "fp": fp,
                 "fn": fn,
+                "tp_effective": tp_eff,
+                "fn_effective": fn_eff,
                 "det_precision": precision,
                 "det_recall": recall,
                 "decision_latency_ms": float(res["decision_latency_sec"]) * 1000.0,
             }
         )
 
+        signals = res.get("signals") or {}
+        for cid in range(N_CLIENTS):
+            signal_rows.append(
+                {
+                    "round": round_num,
+                    "client_id": cid,
+                    "malicious": int(cid in malicious),
+                    "class4_count": class4_counts[cid],
+                    "consensus_cosine": float(
+                        signals.get("consensus_cosines", {}).get(cid, float("nan"))
+                    ),
+                    "norm_ratio": float(
+                        signals.get("norm_ratios", {}).get(cid, float("nan"))
+                    ),
+                    "val_loss_shift": float(
+                        signals.get("val_loss_shifts", {}).get(cid, float("nan"))
+                    ),
+                    "reported_loss": float(
+                        signals.get("reported_losses", {}).get(cid, float("nan"))
+                    ),
+                }
+            )
+
     df = pd.DataFrame(rows)
     df.to_csv(os.path.join(run_dir, "rounds.csv"), index=False)
+    signals_df = pd.DataFrame(signal_rows)
+    signals_df.to_csv(os.path.join(run_dir, "signals.csv"), index=False)
 
-    metrics = summarize_run(df, spec, ctx.warmup)
+    class_rows = [
+        {
+            "client_id": cid,
+            "malicious": int(cid in malicious),
+            "class4_count": class4_counts[cid],
+            "n_samples": sample_counts[cid],
+        }
+        for cid in range(N_CLIENTS)
+    ]
+    pd.DataFrame(class_rows).to_csv(
+        os.path.join(run_dir, "class_counts.csv"), index=False
+    )
+
+    metrics = summarize_run(df, spec, ctx.warmup, signals_df, effective_malicious)
     metrics["model_params"] = int(server.global_model.get_flattened_parameters().numel())
     metrics["dataset_kind"] = bench.dataset_kind
     with open(os.path.join(run_dir, "metrics.json"), "w", encoding="utf-8") as handle:
@@ -349,26 +465,80 @@ def run_one(spec: RunSpec, ctx: EvalContext):
     return df, metrics
 
 
-def summarize_run(df: pd.DataFrame, spec: RunSpec, warmup: int):
+TAIL_ROUND = 6  # first round at which a 5-clean-round trust gate can relax
+
+
+def summarize_run(df: pd.DataFrame, spec: RunSpec, warmup: int,
+                  signals_df: pd.DataFrame | None = None,
+                  effective_malicious: set | None = None):
     ev = df[df["round"] > warmup]
     if ev.empty:
         ev = df
+    tail = df[df["round"] >= TAIL_ROUND]
+    if tail.empty:
+        tail = ev
     tp = float(ev["tp"].sum())
     fp = float(ev["fp"].sum())
     fn = float(ev["fn"].sum())
     precision = tp / (tp + fp) if (tp + fp) > 0 else float("nan")
     recall = tp / (tp + fn) if (tp + fn) > 0 else float("nan")
+    tp_eff = float(ev["tp_effective"].sum()) if "tp_effective" in ev else tp
+    fn_eff = float(ev["fn_effective"].sum()) if "fn_effective" in ev else fn
+    recall_eff = tp_eff / (tp_eff + fn_eff) if (tp_eff + fn_eff) > 0 else float("nan")
 
     ever = set()
     for chunk in df["quarantined_ids"]:
         if isinstance(chunk, str) and chunk:
-            ever.update(int(x) for x in chunk.split(";"))
+            ever.update(int(float(x)) for x in chunk.split(";") if x)
     malicious = set(spec.malicious)
     honest = set(range(N_CLIENTS)) - malicious
+    effective_malicious = set(effective_malicious or malicious)
     ever_precision = (
         len(ever & malicious) / len(ever) if ever else float("nan")
     )
     ever_recall = len(ever & malicious) / len(malicious) if malicious else float("nan")
+    ever_recall_eff = (
+        len(ever & effective_malicious) / len(effective_malicious)
+        if effective_malicious else float("nan")
+    )
+
+    tail_tp = float(tail["tp"].sum())
+    tail_fp = float(tail["fp"].sum())
+    tail_fn = float(tail["fn"].sum())
+    tail_precision = tail_tp / (tail_tp + tail_fp) if (tail_tp + tail_fp) > 0 else float("nan")
+    tail_recall = tail_tp / (tail_tp + tail_fn) if (tail_tp + tail_fn) > 0 else float("nan")
+    tail_tp_eff = float(tail["tp_effective"].sum()) if "tp_effective" in tail else tail_tp
+    tail_fn_eff = float(tail["fn_effective"].sum()) if "fn_effective" in tail else tail_fn
+    tail_recall_eff = (
+        tail_tp_eff / (tail_tp_eff + tail_fn_eff)
+        if (tail_tp_eff + tail_fn_eff) > 0 else float("nan")
+    )
+
+    signal_auroc = {}
+    if signals_df is not None and not signals_df.empty:
+        labels = signals_df["malicious"].fillna(0).astype(int)
+        signal_auroc = {
+            "auroc_cosine": auroc(
+                (-signals_df["consensus_cosine"]).tolist(), labels.tolist()
+            ),
+            "auroc_norm": auroc(
+                signals_df["norm_ratio"].tolist(), labels.tolist()
+            ),
+            "auroc_loss_shift": auroc(
+                signals_df["val_loss_shift"].tolist(), labels.tolist()
+            ),
+            "auroc_reported_loss": auroc(
+                (-signals_df["reported_loss"]).tolist(), labels.tolist()
+            ),
+        }
+
+    class4_malicious = {
+        cid: int((signals_df.loc[signals_df["client_id"] == cid, "class4_count"].iloc[0]))
+        if (signals_df is not None and not signals_df.empty
+            and (signals_df["client_id"] == cid).any())
+        else -1
+        for cid in malicious
+    }
 
     last = df.iloc[-1]
     return {
@@ -389,12 +559,27 @@ def summarize_run(df: pd.DataFrame, spec: RunSpec, warmup: int):
         "final_mirai_f1": float(df["mirai_f1"].iloc[-1]),
         "fer_mean": float(ev["fer"].mean()),
         "fer_max": float(ev["fer"].max()),
+        "fer_mean_tail": float(tail["fer"].mean()),
+        "fer_max_tail": float(tail["fer"].max()),
+        "mean_asr_tail": float(tail["asr"].mean()),
+        "peak_asr_tail": float(tail["asr"].max()),
+        "min_acc_tail": float(tail["accuracy"].min()),
         "honest_ever_quarantined": int(len(ever & honest)),
         "over_quarantine_rounds": int((ev["n_honest_quarantined"] > 0).sum()),
         "det_precision_micro": float(precision),
         "det_recall_micro": float(recall),
+        "det_precision_micro_tail": float(tail_precision),
+        "det_recall_micro_tail": float(tail_recall),
+        "det_recall_effective_micro": float(recall_eff),
+        "det_recall_effective_micro_tail": float(tail_recall_eff),
         "det_precision_ever": float(ever_precision),
         "det_recall_ever": float(ever_recall),
+        "det_recall_effective_ever": float(ever_recall_eff),
+        "n_effective_malicious": int(len(effective_malicious)),
+        "class4_counts_malicious": ";".join(
+            f"{cid}:{class4_malicious.get(cid, -1)}" for cid in sorted(malicious)
+        ),
+        **signal_auroc,
         "det_precision_final": float(last["det_precision"]),
         "det_recall_final": float(last["det_recall"]),
         "latency_mean_ms": float(ev["decision_latency_ms"].mean()),
@@ -420,8 +605,9 @@ def summarize_run(df: pd.DataFrame, spec: RunSpec, warmup: int):
 # --------------------------------------------------------------------------- #
 # Grid + collection
 # --------------------------------------------------------------------------- #
-def build_specs(seeds, rounds, beta, include_sweeps):
+def build_specs(seeds, rounds, beta, include_sweeps, sweep_seeds=None):
     specs = []
+    sweep_set = set(seeds[:sweep_seeds] if sweep_seeds else [])
 
     def add(name, mode, seed, **overrides):
         params = dict(
@@ -445,13 +631,20 @@ def build_specs(seeds, rounds, beta, include_sweeps):
         add("E1 FedAvg baseline", "baseline_fedavg", seed)
         add("E2 FIDS-CL base paper", "base_paper_fids_cl", seed)
         add("E3 Agentic-Shield (full)", "agentic", seed)
+        # Diagnostic: never relax to FedAvg. The deployed supervisor cannot
+        # know an attack is present, so this variant is "median forever".
+        add("E3b Agentic never relax", "agentic", seed, trust_rounds=10**6)
         add("B0 Static Coordinate-Median (no agent)", "agentic", seed, gap3=False,
             fallback="CoordinateMedian")
         add("B1 Static Trimmed-Mean (no agent)", "agentic", seed, gap3=False,
             fallback="TrimmedMean")
         add("B2 Static FedAvg + CS loss", "agentic", seed, gap3=False, fallback="FedAvg")
+        add("B3 CoordMedian + passive audit", "passive_audit", seed)
 
-        add("A1 w/o cosine audit", "agentic", seed, gap1=False)
+        # Two distinct A1 semantics: no audit at all (no candidates) versus the
+        # loss gate alone (cosine condition removed).
+        add("A1 no audit (no candidates)", "agentic", seed, gap1=False)
+        add("A1b loss gate only", "agentic", seed, gap1=False, loss_only_audit=True)
         add("A2 w/o adaptive aggregator", "agentic", seed, gap2=False, fallback="FedAvg")
         add("A3 w/o reputation memory", "agentic", seed, rep_memory=False)
 
@@ -463,6 +656,11 @@ def build_specs(seeds, rounds, beta, include_sweeps):
         add("C1 Clean CoordMedian", "agentic", seed, gap3=False,
             fallback="CoordinateMedian", malicious=())
         add("C2 Clean Agentic", "agentic", seed, malicious=())
+        add("C0 Clean alpha=0.1 FedAvg", "baseline_fedavg", seed,
+            alpha=0.1, malicious=())
+        add("C1 Clean alpha=0.1 CoordMedian", "agentic", seed, alpha=0.1,
+            gap3=False, fallback="CoordinateMedian", malicious=())
+        add("C2 Clean alpha=0.1 Agentic", "agentic", seed, alpha=0.1, malicious=())
 
         for alpha in (0.1, 0.5, 1.0):
             add(f"H2 alpha={alpha} Agentic", "agentic", seed, alpha=alpha)
@@ -471,10 +669,21 @@ def build_specs(seeds, rounds, beta, include_sweeps):
             add(f"H2 alpha={alpha} CoordMedian", "agentic", seed, alpha=alpha,
                 gap3=False, fallback="CoordinateMedian")
 
-        if not include_sweeps:
+        if not include_sweeps or seed not in sweep_set:
             continue
 
-        for ratio in (0.1, 0.2, 0.3, 0.4):
+        # Exclusion-cap and threshold sensitivity (default points are E3).
+        for cap in (0.10, 0.30, 0.40):
+            add(f"Q cap={cap:.2f} Agentic", "agentic", seed,
+                max_quarantine_fraction=cap)
+        for tau in (0.10, 0.30, 0.40):
+            add(f"T cosine={tau:.2f} Agentic", "agentic", seed,
+                cosine_threshold=tau)
+        for margin in (0.01, 0.05):
+            add(f"L loss_margin={margin:.2f} Agentic", "agentic", seed,
+                loss_margin=margin)
+
+        for ratio in (0.1, 0.2, 0.3, 0.4, 0.5):
             n_mal = max(1, int(round(ratio * N_CLIENTS)))
             malicious = tuple(range(n_mal))
             add(f"R ratio={ratio:.1f} FedAvg", "baseline_fedavg", seed,
@@ -484,7 +693,9 @@ def build_specs(seeds, rounds, beta, include_sweeps):
             add(f"R ratio={ratio:.1f} Agentic", "agentic", seed,
                 malicious=malicious)
 
-        for scaling in (DEFAULT_SCALING, 5.0, 10.0):
+        # Gamma near 1 is the stealthy end: a flipped update of similar
+        # magnitude to an honest one.
+        for scaling in (0.5, 1.0, DEFAULT_SCALING, 5.0):
             add(f"S scaling={scaling:.1f} FedAvg", "baseline_fedavg", seed,
                 attack_scaling=scaling)
             add(f"S scaling={scaling:.1f} Agentic", "agentic", seed,
@@ -537,7 +748,11 @@ def load_saved_runs(out_dir):
             out_dir, "runs", slug(name), f"seed{int(seed)}", "rounds.csv"
         )
         if os.path.exists(rounds_path):
-            runs_by_exp.setdefault(name, []).append(pd.read_csv(rounds_path))
+            # quarantined_ids must stay a string column: a single id such as "1"
+            # would otherwise be parsed as the float 1.0 and silently dropped by
+            # the H3 trace (this under-counted ever-quarantined attackers).
+            runs_by_exp.setdefault(name, []).append(
+                pd.read_csv(rounds_path, dtype={"quarantined_ids": str}))
     return df, runs_by_exp
 
 
@@ -588,6 +803,89 @@ def hypothesis_verdict(parts):
     return "PASS"
 
 
+def pooled_auroc(out_dir, experiment):
+    """AUROC of each audit signal, pooled over every round and seed of a run."""
+    files = sorted(
+        glob.glob(os.path.join(out_dir, "runs", slug(experiment), "seed*", "signals.csv"))
+    )
+    if not files:
+        return None
+    frames = [pd.read_csv(path) for path in files]
+    sig = pd.concat(frames, ignore_index=True)
+    labels = sig["malicious"].fillna(0).astype(int).tolist()
+    out = {
+        "cosine": auroc((-sig["consensus_cosine"]).tolist(), labels),
+        "norm_ratio": auroc(sig["norm_ratio"].tolist(), labels),
+        "loss_shift": auroc(sig["val_loss_shift"].tolist(), labels),
+        "reported_loss": auroc((-sig["reported_loss"]).tolist(), labels),
+        "n_rows": int(len(sig)),
+        "n_seeds": int(sig["round"].size / (sig["client_id"].nunique() * sig["round"].nunique()))
+        if len(sig) else 0,
+    }
+    # Best single threshold per signal (Youden's J) makes the AUC concrete.
+    for key, scores in (
+        ("cosine", (-sig["consensus_cosine"]).to_numpy()),
+        ("norm_ratio", sig["norm_ratio"].to_numpy()),
+        ("loss_shift", sig["val_loss_shift"].to_numpy()),
+        ("reported_loss", (-sig["reported_loss"]).to_numpy()),
+    ):
+        best = {"tpr": 0.0, "fpr": 1.0, "threshold": None}
+        for threshold in np.unique(scores):
+            pred = scores >= threshold
+            y = sig["malicious"].fillna(0).to_numpy().astype(int)
+            tpr = float((pred & (y == 1)).sum()) / max(1, int((y == 1).sum()))
+            fpr = float((pred & (y == 0)).sum()) / max(1, int((y == 0).sum()))
+            if tpr - fpr > best["tpr"] - best["fpr"]:
+                best = {"tpr": tpr, "fpr": fpr, "threshold": float(threshold)}
+        out[f"{key}_best"] = best
+    return out
+
+
+def aggregator_timeline(out_dir, experiment, rounds):
+    """Count the selected aggregator per round across seeds."""
+    files = sorted(
+        glob.glob(os.path.join(out_dir, "runs", slug(experiment), "seed*", "rounds.csv"))
+    )
+    if not files:
+        return None
+    frames = [pd.read_csv(path) for path in files]
+    agg = pd.concat(frames, ignore_index=True)
+    counts = (
+        agg.groupby(["round", "selected_aggregator"])
+        .size()
+        .unstack(fill_value=0)
+        .reindex(range(1, rounds + 1), fill_value=0)
+        .fillna(0)
+    )
+    return {
+        "rounds": [int(r) for r in counts.index],
+        "counts": {
+            col: [int(v) for v in counts[col].tolist()] for col in counts.columns
+        },
+    }
+
+
+def class4_summary(df):
+    rows = []
+    for _, row in df[df["experiment"] == "E3 Agentic-Shield (full)"].iterrows():
+        raw = row.get("class4_counts_malicious")
+        if not isinstance(raw, str) or not raw:
+            continue
+        counts = {}
+        for item in raw.split(";"):
+            cid, value = item.split(":")
+            counts[int(cid)] = int(value)
+        rows.append(
+            {
+                "seed": int(row["seed"]),
+                "counts": counts,
+                "effective": int(row.get("n_effective_malicious") or 0),
+                "nominal": int(row.get("n_malicious") or 0),
+            }
+        )
+    return rows
+
+
 def build_report(df, provenance, args, seeds, rounds, unique_runs, elapsed):
     # H1 is judged after the warm-up round: round 1 is a model trained for a
     # single local epoch from random initialization, so its ASR reflects cold
@@ -610,6 +908,12 @@ def build_report(df, provenance, args, seeds, rounds, unique_runs, elapsed):
     e3_prec_ever = stat_of(df, "E3 Agentic-Shield (full)", "det_precision_ever")
     e3_rec_ever = stat_of(df, "E3 Agentic-Shield (full)", "det_recall_ever")
     e3_lat = stat_of(df, "E3 Agentic-Shield (full)", "latency_mean_ms")
+    e3_rec_eff = stat_of(df, "E3 Agentic-Shield (full)", "det_recall_effective_ever")
+    e3_rec_tail = stat_of(df, "E3 Agentic-Shield (full)", "det_recall_micro_tail")
+    e3_rec_eff_tail = stat_of(
+        df, "E3 Agentic-Shield (full)", "det_recall_effective_micro_tail"
+    )
+    e3_eff_n = stat_of(df, "E3 Agentic-Shield (full)", "n_effective_malicious")
 
     baseline_peak = max(
         [s["mean"] for s in (e1, e2) if s is not None], default=float("nan")
@@ -666,11 +970,12 @@ def build_report(df, provenance, args, seeds, rounds, unique_runs, elapsed):
     ):
         h1["notes"].append(
             "H1 uses the post-warm-up peak (rounds 2+). Round-1 ASR is cold start: "
-            "the model has seen one local epoch from random initialization, and the "
-            f"attack-free clean-FedAvg control reaches {fmt(stat_of(df, 'C0 Clean FedAvg', 'peak_asr_all')['max'] if stat_of(df, 'C0 Clean FedAvg', 'peak_asr_all') else None, True)} "
-            "at round 1 while every attacked configuration reaches "
-            f"{fmt(e3_peak_all['max'], True)}. Counting round 1 would score "
-            "initialization noise, not poisoning."
+            "the model has seen one local epoch from random initialisation, and the "
+            f"attack-free clean-FedAvg control shows a round-1 spike of "
+            f"{fmt(stat_of(df, 'C0 Clean FedAvg', 'peak_asr_all')['max'] if stat_of(df, 'C0 Clean FedAvg', 'peak_asr_all') else None, True)}. "
+            f"The defended system's all-round peak, {fmt(e3_peak_all['max'], True)}, "
+            "is attained in that same cold-start round. Counting round 1 would "
+            "score initialisation noise, not poisoning."
         )
     if e2 and e2["mean"] >= 0.50:
         e2_seeds = _values(df, "E2 FIDS-CL base paper", "peak_asr_eval")
@@ -713,6 +1018,8 @@ def build_report(df, provenance, args, seeds, rounds, unique_runs, elapsed):
     # ---------------- H2 ----------------
     h2a = stat_of(df, "H2 alpha=0.5 Agentic", "final_macro_f1")
     h2a_fer = stat_of(df, "H2 alpha=0.5 Agentic", "fer_mean")
+    h2a_fer_tail = stat_of(df, "H2 alpha=0.5 Agentic", "fer_mean_tail")
+    h2a_fer_max_tail = stat_of(df, "H2 alpha=0.5 Agentic", "fer_max_tail")
     h2s = stat_of(df, "H2 alpha=0.5 StaticTrim", "final_macro_f1")
     gain = (
         h2a["mean"] - h2s["mean"] if (h2a is not None and h2s is not None) else None
@@ -762,6 +1069,11 @@ def build_report(df, provenance, args, seeds, rounds, unique_runs, elapsed):
             "alpha=0.5_static_trimmed": h2s,
             "alpha=0.5_gain": gain,
             "alpha=0.5_agentic_fer": h2a_fer,
+            "alpha=0.5_agentic_fer_tail_rounds_6_to_R": h2a_fer_tail,
+            "alpha=0.5_agentic_fer_max_tail": h2a_fer_max_tail,
+            "alpha=0.5_agentic_honest_ever_quarantined": stat_of(
+                df, "H2 alpha=0.5 Agentic", "honest_ever_quarantined"
+            ),
             "alpha_sweep": alpha_rows,
         },
         "notes": [
@@ -839,6 +1151,10 @@ def build_report(df, provenance, args, seeds, rounds, unique_runs, elapsed):
             "recall_ever_quarantined": e3_rec_ever,
             "precision_micro_per_round": e3_prec,
             "recall_micro_per_round": e3_rec,
+            "recall_micro_tail_rounds_6_to_R": e3_rec_tail,
+            "recall_effective_ever": e3_rec_eff,
+            "recall_effective_tail": e3_rec_eff_tail,
+            "effective_attackers_per_seed": e3_eff_n,
             "latency_mean_ms": e3_lat,
             "latency_p95_ms": stat_of(
                 df, "E3 Agentic-Shield (full)", "latency_p95_ms"
@@ -905,7 +1221,7 @@ def build_report(df, provenance, args, seeds, rounds, unique_runs, elapsed):
     else:
         fids_note = "not close to the quoted 92.4%; this simulated attack does not poison FIDS-CL"
     add_claim(
-        "FIDS-CL ASR under 30% attack (base paper)",
+        "Loss-weighted (FIDS-CL) ASR under 30% attack (Phase-1 expectation)",
         "92.4%",
         e2,
         compare(e2, 0.85, "ge"),
@@ -938,6 +1254,8 @@ def build_report(df, provenance, args, seeds, rounds, unique_runs, elapsed):
         "0.00% (criterion <=2%)",
         e3_fer,
         compare(e3_fer, 0.02, "le"),
+        "per-round exposure at alpha=0.5; the ever-excluded count is reported "
+        "separately and can exceed the per-round budget",
     )
     add_claim(
         "Macro-F1",
@@ -962,39 +1280,52 @@ def build_report(df, provenance, args, seeds, rounds, unique_runs, elapsed):
         f"(micro-over-rounds recall is {fmt(e3_rec['mean'] if e3_rec else None, True)})",
     )
     add_claim(
-        "Orchestration latency",
-        "2.5 s (criterion <2500 ms)",
+        "Policy decision latency (deterministic supervisor)",
+        "<2500 ms (Phase-1 budget was for LLM orchestration)",
         e3_lat,
         compare(e3_lat, 2500.0, "le"),
-        "measures the deterministic policy, not an LLM call",
+        "this paper invokes no LLM; the budget is reported only for continuity "
+        "and is not evidence for LLM orchestration overhead",
         pct=False,
         digits=3,
     )
 
     # Ablation deltas
-    a1 = stat_of(df, "A1 w/o cosine audit", "peak_asr_eval")
+    a1 = stat_of(df, "A1 no audit (no candidates)", "peak_asr_eval")
+    a1b_peak = stat_of(df, "A1b loss gate only", "peak_asr_eval")
+    a1b_rec = stat_of(df, "A1b loss gate only", "det_recall_micro")
     a2 = stat_of(df, "A2 w/o adaptive aggregator", "final_macro_f1")
     a3 = stat_of(df, "A3 w/o reputation memory", "final_macro_f1")
     a3_fer = stat_of(df, "A3 w/o reputation memory", "fer_mean")
     ablation_rows = []
     for name in [
+        "E1 FedAvg baseline",
+        "E2 FIDS-CL base paper",
         "E3 Agentic-Shield (full)",
-        "A1 w/o cosine audit",
+        "E3b Agentic never relax",
+        "A1 no audit (no candidates)",
+        "A1b loss gate only",
         "A2 w/o adaptive aggregator",
         "A3 w/o reputation memory",
         "B0 Static Coordinate-Median (no agent)",
         "B1 Static Trimmed-Mean (no agent)",
         "B2 Static FedAvg + CS loss",
+        "B3 CoordMedian + passive audit",
     ]:
         ablation_rows.append(
             {
                 "configuration": name,
                 "peak_asr": stat_of(df, name, "peak_asr_eval"),
+                "peak_asr_tail": stat_of(df, name, "peak_asr_tail"),
                 "final_acc": stat_of(df, name, "final_acc"),
                 "final_macro_f1": stat_of(df, name, "final_macro_f1"),
                 "fer_mean": stat_of(df, name, "fer_mean"),
+                "fer_mean_tail": stat_of(df, name, "fer_mean_tail"),
                 "det_precision_micro": stat_of(df, name, "det_precision_micro"),
                 "det_recall_micro": stat_of(df, name, "det_recall_micro"),
+                "det_recall_micro_tail": stat_of(
+                    df, name, "det_recall_micro_tail"
+                ),
                 "latency_mean_ms": stat_of(df, name, "latency_mean_ms"),
             }
         )
@@ -1075,6 +1406,79 @@ def build_report(df, provenance, args, seeds, rounds, unique_runs, elapsed):
             }
         )
 
+    # ---------------- Attribution diagnostics ----------------
+    out_dir = getattr(args, "out", None) or os.path.join(BASE_DIR, "results", "proposal_eval")
+    attribution = {
+        "auroc_pooled_full_agent": pooled_auroc(out_dir, "E3 Agentic-Shield (full)"),
+        "auroc_pooled_passive_median": pooled_auroc(out_dir, "B3 CoordMedian + passive audit"),
+        "class4_per_seed": class4_summary(df),
+    }
+
+    agg_timeline = aggregator_timeline(out_dir, "E3 Agentic-Shield (full)", rounds)
+    agg_timeline_never = aggregator_timeline(out_dir, "E3b Agentic never relax", rounds)
+    agg_timeline_passive = aggregator_timeline(
+        out_dir, "B3 CoordMedian + passive audit", rounds
+    )
+
+    # ---------------- Bootstrap CIs ----------------
+    ci_experiments = [
+        "E1 FedAvg baseline",
+        "E2 FIDS-CL base paper",
+        "E3 Agentic-Shield (full)",
+        "E3b Agentic never relax",
+        "B0 Static Coordinate-Median (no agent)",
+        "B1 Static Trimmed-Mean (no agent)",
+        "B3 CoordMedian + passive audit",
+    ]
+    seed_cis = {}
+    for name in ci_experiments:
+        if name not in set(df["experiment"]):
+            continue
+        seed_cis[name] = {
+            "peak_asr_eval": bootstrap_ci(
+                _values(df, name, "peak_asr_eval").tolist()
+            ),
+            "final_acc": bootstrap_ci(_values(df, name, "final_acc").tolist()),
+            "final_macro_f1": bootstrap_ci(
+                _values(df, name, "final_macro_f1").tolist()
+            ),
+        }
+
+    # ---------------- Cap / threshold sensitivity ----------------
+    cap_rows = []
+    for _, row in df[df["experiment"].str.startswith("Q cap=")].iterrows():
+        cap_rows.append(
+            {
+                "cap_fraction": float(row["experiment"].split("=")[1].split(" ")[0]),
+                "peak_asr_eval": row["peak_asr_eval"],
+                "final_macro_f1": row["final_macro_f1"],
+                "fer_mean": row["fer_mean"],
+                "det_recall_ever": row["det_recall_ever"],
+            }
+        )
+    tau_rows = []
+    for _, row in df[df["experiment"].str.startswith("T cosine=")].iterrows():
+        tau_rows.append(
+            {
+                "cosine_threshold": float(row["experiment"].split("=")[1].split(" ")[0]),
+                "peak_asr_eval": row["peak_asr_eval"],
+                "final_macro_f1": row["final_macro_f1"],
+                "fer_mean": row["fer_mean"],
+                "det_recall_ever": row["det_recall_ever"],
+            }
+        )
+    margin_rows = []
+    for _, row in df[df["experiment"].str.startswith("L loss_margin=")].iterrows():
+        margin_rows.append(
+            {
+                "loss_margin": float(row["experiment"].split("=")[1].split(" ")[0]),
+                "peak_asr_eval": row["peak_asr_eval"],
+                "final_macro_f1": row["final_macro_f1"],
+                "fer_mean": row["fer_mean"],
+                "det_recall_ever": row["det_recall_ever"],
+            }
+        )
+
     bottom_line = []
     bottom_line.append(
         f"Dataset: {provenance['resolved_kind']}"
@@ -1097,6 +1501,34 @@ def build_report(df, provenance, args, seeds, rounds, unique_runs, elapsed):
         bottom_line.append(
             "Agentic-Shield does not currently meet its own ASR target; the per-round "
             "traces and failure notes below identify where it breaks."
+        )
+    b3_peak = stat_of(df, "B3 CoordMedian + passive audit", "peak_asr_eval")
+    b3_rec = stat_of(df, "B3 CoordMedian + passive audit", "det_recall_ever")
+    if b3_peak is not None and b3_rec is not None:
+        bottom_line.append(
+            "Passive control (median + identical telemetry, no decisions): peak ASR "
+            f"{fmt(b3_peak['mean'], True)} and detection recall {fmt(b3_rec['mean'], True)}. "
+            "The audit trail alone does not identify anyone; the supervisor's "
+            "decision layer does the (imperfect) attribution."
+        )
+    e3b_peak = stat_of(df, "E3b Agentic never relax", "peak_asr_eval")
+    e3b_rec = stat_of(df, "E3b Agentic never relax", "det_recall_ever")
+    if e3b_peak is not None and e3_peak is not None:
+        bottom_line.append(
+            "Never-relax variant: peak ASR "
+            f"{fmt(e3b_peak['mean'], True)} vs {fmt(e3_peak['mean'], True)} for the "
+            "released policy; recall "
+            f"{fmt(e3b_rec['mean'] if e3b_rec else None, True)}. Any detection gap "
+            "between the two is attributable to relaxation timing, not to the "
+            "cosine audit."
+        )
+    auroc_full = attribution["auroc_pooled_full_agent"]
+    if auroc_full:
+        bottom_line.append(
+            "Pooled attribution AUROC (malicious vs honest): cosine "
+            f"{auroc_full['cosine']:.2f}, norm ratio {auroc_full['norm_ratio']:.2f}, "
+            f"loss shift {auroc_full['loss_shift']:.2f}, reported loss "
+            f"{auroc_full['reported_loss']:.2f}."
         )
     b1_peak = stat_of(df, "B1 Static Trimmed-Mean (no agent)", "peak_asr_eval")
     b1_f1 = stat_of(df, "B1 Static Trimmed-Mean (no agent)", "final_macro_f1")
@@ -1150,7 +1582,17 @@ def build_report(df, provenance, args, seeds, rounds, unique_runs, elapsed):
         "sweeps": {
             "byzantine_ratio": ratio_rows,
             "attack_scaling": scaling_rows,
+            "quarantine_cap": cap_rows,
+            "cosine_threshold": tau_rows,
+            "loss_margin": margin_rows,
         },
+        "attribution": attribution,
+        "aggregator_timeline": {
+            "full_agent": agg_timeline,
+            "never_relax": agg_timeline_never,
+            "passive_median": agg_timeline_passive,
+        },
+        "seed_cis": seed_cis,
         "bottom_line": bottom_line,
     }
 
@@ -1379,17 +1821,18 @@ def _mpl():
     return plt
 
 
-def _curve(ax, runs_by_exp, name, color, metric, label):
+def _curve(ax, runs_by_exp, name, color, metric, label, scale=100.0):
     frames = runs_by_exp.get(name, [])
     if not frames:
         return
     length = min(len(frame) for frame in frames)
     rounds = frames[0]["round"].to_numpy()[:length]
     values = np.vstack([frame[metric].to_numpy()[:length] for frame in frames])
-    mean = values.mean(axis=0)
-    std = values.std(axis=0)
+    mean = values.mean(axis=0) * scale
+    std = values.std(axis=0) * scale
     ax.plot(rounds, mean, marker="o", color=color, label=label, linewidth=1.8)
-    ax.fill_between(rounds, mean - std, mean + std, color=color, alpha=0.15)
+    ax.fill_between(rounds, np.clip(mean - std, 0, scale), np.clip(mean + std, 0, scale),
+                    color=color, alpha=0.18)
 
 
 def make_figures(report, runs_by_exp, df, out_dir):
@@ -1406,7 +1849,7 @@ def make_figures(report, runs_by_exp, df, out_dir):
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4.6), dpi=300)
     series = [
         ("E1 FedAvg baseline", "#DC2626", "FedAvg (poisoned)"),
-        ("E2 FIDS-CL base paper", "#F59E0B", "FIDS-CL (base paper)"),
+        ("E2 FIDS-CL base paper", "#F59E0B", "Loss-weighted rule (FIDS-CL rule only)"),
         ("E3 Agentic-Shield (full)", "#16A34A", "Agentic-Shield"),
     ]
     for name, color, label in series:
@@ -1445,7 +1888,8 @@ def make_figures(report, runs_by_exp, df, out_dir):
             x - width / 2,
             [100 * item["mean"] for item in asr],
             width,
-            yerr=[100 * item["std"] for item in asr],
+            yerr=[[100 * (item["mean"] - item["min"]) for item in asr],
+                  [100 * (item["max"] - item["mean"]) for item in asr]],
             capsize=3,
             color="#DC2626",
             label="Peak ASR",
@@ -1454,7 +1898,8 @@ def make_figures(report, runs_by_exp, df, out_dir):
             x + width / 2,
             [100 * item["mean"] for item in f1],
             width,
-            yerr=[100 * item["std"] for item in f1],
+            yerr=[[100 * (item["mean"] - item["min"]) for item in f1],
+                  [100 * (item["max"] - item["mean"]) for item in f1]],
             capsize=3,
             color="#2563EB",
             label="Final Macro-F1",
@@ -1463,7 +1908,7 @@ def make_figures(report, runs_by_exp, df, out_dir):
         ax.set_xticklabels([c.replace(" (", "\n(") for c in configs], rotation=15,
                            ha="right", fontsize=7.5)
         ax.set_ylabel("Percent (%)")
-        ax.set_title("Ablation study (mean +/- std over seeds)")
+        ax.set_title("Ablation study (mean, bars = min/max over seeds)")
         ax.grid(axis="y", alpha=0.3)
         ax.legend()
         fig.tight_layout()
@@ -1475,34 +1920,113 @@ def make_figures(report, runs_by_exp, df, out_dir):
     if h3_frames:
         malicious = set(DEFAULT_MALICIOUS)
         rounds = h3_frames[0]["round"].to_numpy()
-        tp_cum = np.zeros(len(rounds))
-        fp_cum = np.zeros(len(rounds))
+        tp_rows, fp_rows = [], []
         for frame in h3_frames:
             seen = set()
             tp_row, fp_row = [], []
             for chunk in frame["quarantined_ids"]:
                 if isinstance(chunk, str) and chunk:
-                    seen.update(int(x) for x in chunk.split(";"))
+                    seen.update(int(float(x)) for x in chunk.split(";") if x)
                 tp_row.append(len(seen & malicious))
                 fp_row.append(len(seen - malicious))
-            tp_cum += np.array(tp_row, dtype=float)
-            fp_cum += np.array(fp_row, dtype=float)
-        tp_cum /= len(h3_frames)
-        fp_cum /= len(h3_frames)
+            tp_rows.append(tp_row)
+            fp_rows.append(fp_row)
+        tp_arr = np.array(tp_rows, dtype=float)
+        fp_arr = np.array(fp_rows, dtype=float)
 
         fig, ax = plt.subplots(figsize=(6.5, 4.2), dpi=300)
-        ax.step(rounds, tp_cum, where="post", marker="o", color="#16A34A",
-                label="malicious clients ever quarantined")
-        ax.step(rounds, fp_cum, where="post", marker="s", color="#DC2626",
-                label="honest clients ever quarantined")
+        for i in range(tp_arr.shape[0]):
+            ax.step(rounds, tp_arr[i], where="post", color="#16A34A", alpha=0.25,
+                    linewidth=0.9)
+        ax.step(rounds, tp_arr.mean(axis=0), where="post", marker="o",
+                color="#16A34A", linewidth=2.2,
+                label=f"malicious ever q. (mean {tp_arr.mean(axis=0)[-1]:.2f}/"
+                      f"{len(malicious)})")
+        ax.step(rounds, fp_arr.mean(axis=0), where="post", marker="s",
+                color="#DC2626", linewidth=1.6,
+                label="honest ever q. (mean)")
         ax.set_xlabel("Federated round")
-        ax.set_ylabel("Distinct clients (mean over seeds)")
+        ax.set_ylabel("Distinct clients ever quarantined")
         ax.set_title("H3 attribution trace (full agent, 30% Byzantine)")
         ax.set_ylim(0, len(malicious) + 1)
+        ax.set_xticks(rounds)
         ax.grid(alpha=0.3)
         ax.legend(fontsize=8)
         fig.tight_layout()
         fig.savefig(os.path.join(fig_dir, "fig_h3_detection.png"))
+        plt.close(fig)
+
+    # Aggregator choice per round under attack (the round-6 confound check)
+    timeline = report.get("aggregator_timeline", {}).get("full_agent")
+    if timeline:
+        rounds = np.array(timeline["rounds"])
+        bottom = np.zeros(len(rounds))
+        colors = {"CoordinateMedian": "#16A34A", "FedAvg": "#2563EB",
+                  "TrimmedMean": "#F59E0B"}
+        fig, ax = plt.subplots(figsize=(6.5, 3.8), dpi=300)
+        for agg, counts in timeline["counts"].items():
+            values = np.array(counts, dtype=float)
+            ax.bar(rounds, values, bottom=bottom, color=colors.get(agg, "#6B7280"),
+                   label=agg, width=0.7)
+            bottom += values
+        ax.set_xlabel("Federated round")
+        ax.set_ylabel("Runs selecting operator")
+        ax.set_title("Aggregator choice under attack (full supervisor)")
+        ax.set_xticks(rounds)
+        ax.grid(axis="y", alpha=0.3)
+        ax.legend(fontsize=8)
+        fig.tight_layout()
+        fig.savefig(os.path.join(fig_dir, "fig_aggregator_timeline.png"))
+        plt.close(fig)
+
+    # Attribution AUROC per signal (pooled over rounds and seeds)
+    auroc_full = report.get("attribution", {}).get("auroc_pooled_full_agent")
+    if auroc_full:
+        names = ["cosine", "norm_ratio", "loss_shift", "reported_loss"]
+        values = [auroc_full[n] for n in names]
+        fig, ax = plt.subplots(figsize=(5.6, 3.6), dpi=300)
+        ax.bar(names, values, color=["#16A34A", "#2563EB", "#DC2626", "#F59E0B"])
+        ax.axhline(0.5, color="#111827", linestyle="--", linewidth=1.0,
+                   label="chance")
+        ax.set_ylim(0, 1.0)
+        ax.set_ylabel("AUROC")
+        ax.set_title("Malicious-vs-honest separability of audit signals")
+        ax.grid(axis="y", alpha=0.3)
+        ax.legend(fontsize=8)
+        fig.tight_layout()
+        fig.savefig(os.path.join(fig_dir, "fig_attribution_auroc.png"))
+        plt.close(fig)
+
+    # Cap / threshold sensitivity
+    for prefix, key, xlabel, fname in [
+        ("Q cap=", "quarantine_cap", "Quarantine cap (fraction of N)",
+         "fig_cap_sensitivity.png"),
+        ("T cosine=", "cosine_threshold", "Cosine threshold tau_c",
+         "fig_tau_sensitivity.png"),
+    ]:
+        rows = report.get("sweeps", {}).get(key) or []
+        if not rows:
+            continue
+        xs = sorted({row["cap_fraction"] if prefix.startswith("Q")
+                     else row["cosine_threshold"] for row in rows})
+        fig, ax = plt.subplots(figsize=(5.6, 3.6), dpi=300)
+        for metric, color, label in [
+            ("peak_asr_eval", "#DC2626", "Peak ASR"),
+            ("det_recall_ever", "#16A34A", "Client recall"),
+        ]:
+            means = []
+            for x in xs:
+                vals = [row[metric] for row in rows
+                        if (row.get("cap_fraction", row.get("cosine_threshold")) == x)]
+                means.append(100 * float(np.nanmean(vals)) if vals else np.nan)
+            ax.plot(xs, means, marker="o", color=color, label=label)
+        ax.set_xlabel(xlabel)
+        ax.set_ylabel("Percent (%)")
+        ax.set_title("Sensitivity of the supervisor")
+        ax.grid(alpha=0.3)
+        ax.legend(fontsize=8)
+        fig.tight_layout()
+        fig.savefig(os.path.join(fig_dir, fname))
         plt.close(fig)
 
     # Byzantine ratio sweep
@@ -1614,8 +2138,12 @@ def parse_args():
                         help="federated rounds per run (default: 8)")
     parser.add_argument("--warmup", type=int, default=1,
                         help="rounds excluded from averaged metrics (default: 1)")
-    parser.add_argument("--beta", type=float, default=0.20,
-                        help="beta for the static Trimmed-Mean baseline (default: 0.20)")
+    parser.add_argument("--beta", type=float, default=0.30,
+                        help="beta for the static Trimmed-Mean baseline; must be "
+                             ">= m/N to remove the Byzantine tail (default: 0.30)")
+    parser.add_argument("--sweep-seeds", type=int, default=5,
+                        help="number of leading seeds that also run the "
+                             "cap/threshold/ratio/scaling sweeps (default: 5)")
     parser.add_argument("--dataset", choices=["auto", "real", "synthetic"], default="auto",
                         help="dataset source (default: auto)")
     parser.add_argument("--data-dir", default=os.path.join(BASE_DIR, "data"),
@@ -1739,7 +2267,9 @@ def main():
         print("         Put the UNB CSVs under data/ to switch automatically.")
     print("=" * 86)
 
-    specs = build_specs(list(range(seeds)), rounds, args.beta, include_sweeps)
+    sweep_seeds = 0 if args.quick else max(0, min(args.sweep_seeds, seeds))
+    specs = build_specs(list(range(seeds)), rounds, args.beta, include_sweeps,
+                        sweep_seeds=sweep_seeds)
     print(f"Planned simulations: {len(specs)} (duplicates are served from cache)\n")
 
     cache, runs_by_exp = {}, {}

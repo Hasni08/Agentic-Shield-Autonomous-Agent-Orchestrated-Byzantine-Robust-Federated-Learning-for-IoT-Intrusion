@@ -1,0 +1,47 @@
+{
+  "a2_w_o_adaptive_aggregator": {
+    "auroc_pooled_rounds_2_to_R": 0.9985617103984451,
+    "n_client_rounds": 350,
+    "malicious_median": 2.09,
+    "honest_median": 0.87,
+    "malicious_min": 1.14,
+    "honest_max": 1.38,
+    "frac_malicious_above_honest_max": 0.9619047619047619
+  },
+  "a3_w_o_reputation_memory": {
+    "auroc_pooled_rounds_2_to_R": 0.9980758017492711,
+    "n_client_rounds": 350,
+    "malicious_median": 2.16,
+    "honest_median": 0.87,
+    "malicious_min": 1.12,
+    "honest_max": 1.42,
+    "frac_malicious_above_honest_max": 0.9428571428571428
+  },
+  "c2_clean_agentic": {
+    "auroc_pooled_rounds_2_to_R": 0.5035568513119534,
+    "n_client_rounds": 350,
+    "malicious_median": 1.0,
+    "honest_median": 1.0,
+    "malicious_min": 0.42,
+    "honest_max": 2.11,
+    "frac_malicious_above_honest_max": 0.0
+  },
+  "e3_agentic_shield__full": {
+    "auroc_pooled_rounds_2_to_R": 0.9980758017492711,
+    "n_client_rounds": 350,
+    "malicious_median": 2.17,
+    "honest_median": 0.87,
+    "malicious_min": 1.12,
+    "honest_max": 1.42,
+    "frac_malicious_above_honest_max": 0.9523809523809523
+  },
+  "e3_per_round_auroc": {
+    "2": 0.9885714285714285,
+    "3": 0.9980952380952381,
+    "4": 1.0,
+    "5": 0.9990476190476191,
+    "6": 1.0,
+    "7": 1.0,
+    "8": 1.0
+  }
+}
